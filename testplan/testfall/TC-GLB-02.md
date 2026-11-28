@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L19) – *globen ritas med temperaturfärger eller visar ett tydligt meddelande* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L20) – *globen ritas med temperaturfärger eller visar ett tydligt meddelande* |
 
 ## Steg
 

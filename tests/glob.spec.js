@@ -1,4 +1,4 @@
-const { test, expect, bild } = require('./hjalp');
+const { test, expect, bild, aldraData } = require('./hjalp');
 
 test.describe('Globen', () => {
   test('hämtar världens väder och visar kallast och varmast', {
@@ -11,8 +11,9 @@ test.describe('Globen', () => {
     await expect(page.locator('#kallast-temp')).toHaveText('−26°');
     await expect(page.locator('#varmast-namn')).toHaveText('Alice Springs');
     await expect(page.locator('#varmast-temp')).toHaveText('+36°');
-    // 18 × 36 rutnätspunkter + 35 städer i omgångar om 100
-    expect(api.anrop).toBe(7);
+    // 12 × 24 rutnätspunkter + 35 städer = 323 platser i omgångar om 100
+    expect(api.anrop).toBe(4);
+    expect(api.platser).toBeLessThanOrEqual(600); // Open-Meteos gräns per minut
     await bild(page, 'Globen med temperatur');
   });
 
@@ -43,11 +44,32 @@ test.describe('Globen', () => {
   test('uppdatera-knappen hämtar nytt väder', {
     annotation: { type: 'testfall', description: 'TC-GLB-04' }
   }, async ({ appen: page, api }) => {
+    // Låtsas att två minuter har gått: datan är äldre och minutgränsen hos Open-Meteo har nollställts
+    await aldraData(page, 2);
+    api.platser = 0;
     api.forskjutning = 2;
     const fore = api.anrop;
     await page.getByRole('button', { name: 'Uppdatera' }).click();
     await expect(page.locator('#varmast-temp')).toHaveText('+38°');
     expect(api.anrop).toBeGreaterThan(fore);
+  });
+
+  test('uppdatera direkt efter hämtning frågar inte servern igen', {
+    annotation: { type: 'testfall', description: 'TC-GLB-07' }
+  }, async ({ appen: page, api }) => {
+    const fore = api.anrop;
+    await page.getByRole('button', { name: 'Uppdatera' }).click();
+    await expect(page.locator('#status')).toContainText('Uppdaterad');
+    expect(api.anrop).toBe(fore);
+  });
+
+  test('för många anrop till väderservern ger ett tydligt meddelande', {
+    annotation: { type: 'testfall', description: 'TC-GLB-08' }
+  }, async ({ page, api }) => {
+    api.platser = 600; // minutgränsen är redan nådd
+    await page.goto('./');
+    await expect(page.locator('#status')).toContainText('för många anrop');
+    await expect(page.locator('#status')).toContainText('Vänta en minut');
   });
 
   test('tryck på varmast-kortet flyger till platsen', {
@@ -73,6 +95,7 @@ test.describe('Offline och cache', () => {
   test('utan nät visas senaste vädret med en varning', {
     annotation: { type: 'testfall', description: 'TC-OFF-02' }
   }, async ({ appen: page, api }) => {
+    await aldraData(page, 2);
     api.nere = true;
     await page.getByRole('button', { name: 'Uppdatera' }).click();
     await expect(page.locator('#status')).toContainText('Offline – visar väder från');

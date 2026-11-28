@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L63) – *färsk data återanvänds vid omstart utan nya anrop* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L85) – *färsk data återanvänds vid omstart utan nya anrop* |
 
 ## Steg
 

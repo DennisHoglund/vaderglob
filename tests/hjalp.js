@@ -27,4 +27,13 @@ async function bild(page, namn) {
   await test.info().attach(namn, { body: await page.screenshot({ timeout: 20000 }), contentType: 'image/png' });
 }
 
-module.exports = { test, expect: base.expect, bild };
+// Gör sparad väderdata äldre, som om tid har gått sedan senaste hämtningen
+async function aldraData(page, minuter) {
+  await page.evaluate((ms) => {
+    const d = JSON.parse(localStorage.getItem('vaderglob-data'));
+    d.tid -= ms;
+    localStorage.setItem('vaderglob-data', JSON.stringify(d));
+  }, minuter * 60000);
+}
+
+module.exports = { test, expect: base.expect, bild, aldraData };

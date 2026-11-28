@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L73) – *utan nät visas senaste vädret med en varning* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L95) – *utan nät visas senaste vädret med en varning* |
 
 ## Steg
 

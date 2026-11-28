@@ -23,6 +23,7 @@ window.GlobData = (function () {
         '&longitude=' + del.map((p) => p.lon.toFixed(2)).join(',') +
         '&current=temperature_2m&timezone=GMT';
       const res = await fetch(url);
+      if (res.status === 429) throw new Error('för många anrop');
       if (!res.ok) throw new Error('Open-Meteo svarade ' + res.status);
       let json = await res.json();
       if (!Array.isArray(json)) json = [json];
@@ -45,7 +46,10 @@ window.GlobData = (function () {
   // Returnerar { tid, grid: {lats, lons, v}, stader: [{namn, lat, lon, t}], gammal }
   async function hamta(tvinga) {
     const cache = lasCache();
-    if (!tvinga && cache && Date.now() - cache.tid < C.CACHE_MIN * 60000) return Object.assign(cache, { gammal: false });
+    const alder = cache ? Date.now() - cache.tid : Infinity;
+    // Uppdatera-knappen hämtar bara om datan är äldre än en minut, så att gränsen 600 platser/minut inte nås
+    const maxAlder = tvinga ? 60000 : C.CACHE_MIN * 60000;
+    if (alder < maxAlder) return Object.assign(cache, { gammal: false });
 
     try {
       const { lats, lons } = rutnat();

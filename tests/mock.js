@@ -20,8 +20,10 @@ async function mocka(page) {
   const api = {
     anrop: 0,          // antal anrop till Open-Meteo
     nere: false,       // true = API:t svarar med fel
-    forskjutning: 0    // ändra för att se att ny data visas
+    forskjutning: 0,   // ändra för att se att ny data visas
+    platser: 0         // antal platser som efterfrågats (Open-Meteo räknar varje plats som ett anrop)
   };
+  const GRANS_PER_MINUT = 600;
 
   await page.route('https://api.open-meteo.com/**', async (route) => {
     api.anrop++;
@@ -29,6 +31,11 @@ async function mocka(page) {
     const u = new URL(route.request().url());
     const lats = u.searchParams.get('latitude').split(',').map(Number);
     const lons = u.searchParams.get('longitude').split(',').map(Number);
+    api.platser += lats.length;
+    // Samma gräns som riktiga gratisnivån: 600 platser per minut
+    if (api.platser > GRANS_PER_MINUT) {
+      return route.fulfill({ status: 429, json: { error: true, reason: 'Minutely API request limit exceeded. Please try again in one minute.' } });
+    }
     const svar = lats.map((lat, i) => ({
       latitude: lat, longitude: lons[i],
       current: { time: '2026-11-28T17:00', temperature_2m: fejkTemp(lat, lons[i], api.forskjutning) }

@@ -5,8 +5,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 11 |
-| **Automatiserade** | 9 (körs på iPhone/WebKit och Android/Chromium) |
+| **Testfall** | 13 |
+| **Automatiserade** | 11 (körs på iPhone/WebKit och Android/Chromium) |
 | **Manuella** | 2 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -23,6 +23,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-GLB-04](testfall/TC-GLB-04.md) | [Uppdatera hämtar nytt väder](testfall/TC-GLB-04.md) | Hög | 🤖 |
 | [TC-GLB-05](testfall/TC-GLB-05.md) | [Tryck på kort flyger till platsen](testfall/TC-GLB-05.md) | Låg | 🤖 |
 | [TC-GLB-06](testfall/TC-GLB-06.md) | [Snurra och zooma globen med fingret](testfall/TC-GLB-06.md) | Hög | 🖐️ |
+| [TC-GLB-07](testfall/TC-GLB-07.md) | [Uppdatera direkt efter hämtning frågar inte servern igen](testfall/TC-GLB-07.md) | Medel | 🤖 |
+| [TC-GLB-08](testfall/TC-GLB-08.md) | [För många anrop ger tydligt meddelande](testfall/TC-GLB-08.md) | Medel | 🤖 |
 
 ## Offline
 

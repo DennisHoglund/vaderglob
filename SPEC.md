@@ -19,7 +19,9 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 ## 4. Funktioner
 ### 4.1 Globen (steg 1 – klar)
 - 3D-glob som snurrar långsamt av sig själv och slutar när man rör den. Dra för att snurra, nyp för att zooma.
-- Temperaturen hämtas för ett rutnät var 10:e grad (18 × 36 = 648 punkter) plus 35 namngivna städer, i anrop om 100 koordinater.
+- Temperaturen hämtas för ett rutnät var 15:e grad (12 × 24 = 288 punkter) plus 35 namngivna städer = 323 platser, i anrop om 100 koordinater.
+- Open-Meteos gratisnivå räknar **varje plats som ett anrop**: högst 600 per minut, 5 000 per timme och 10 000 per dag. Därför 15° rutnät och uppdatera-knappen hämtar bara om datan är äldre än en minut.
+- Svarar servern 429 visas ”Väderservern tar emot för många anrop just nu. Vänta en minut …”.
 - Rutnätet interpoleras bilinjärt till en kartbild (1024 × 512) som läggs på globen.
 - Etiketter för Stockholm samt kallaste och varmaste staden.
 - Kort med kallast och varmast just nu. Tryck på ett kort så vrids globen dit.
@@ -33,7 +35,7 @@ Tryck var som helst på globen → ark med temperatur, känns som, vind, nederb�
 Flikarna Vind och Nederbörd byter vad globen färgas efter. Nu inaktiva.
 
 ## 5. Lagring och offline
-- Senaste hämtningen sparas i `localStorage` (`vaderglob-data`). Färsk i 30 minuter, annars hämtas nytt.
+- Senaste hämtningen sparas i `localStorage` (`vaderglob-data`). Färsk i 60 minuter, annars hämtas nytt.
 - Automatisk uppdatering var 60:e minut och när appen visas igen.
 - Utan nät visas senaste datan med texten ”Offline – visar väder från HH:MM”.
 - Service worker: appfiler nätet först, CDN och typsnitt cache först, Open-Meteo direkt till nätet.
@@ -41,13 +43,14 @@ Flikarna Vind och Nederbörd byter vad globen färgas efter. Nu inaktiva.
 
 ## 6. Tester
 - Playwright på iPhone 14 (WebKit) och Pixel 7 (Chromium), sv-SE, Europe/Stockholm. All extern trafik mockas i `tests/mock.js`.
-- Fejkvädret ger kallast i Kiruna (−26°) och varmast i Alice Springs (+36°).
+- Fejkvädret ger kallast i Kiruna (−26°) och varmast i Alice Springs (+36°). Mocken svarar 429 över 600 platser per minut, precis som Open-Meteo.
 - I testerna sätts `window.VADERGLOB_TEST.pausaGlob` så att globen är pausad: WebGL ritas i mjukvara i CI och tar annars hela processorn. `bild()` låter globen rita en stund före skärmdumpen.
 - Testplan i `testplan/`, rapport på https://dennishoglund.github.io/vaderglob/rapport/
 
 ## 7. Beslut
 - Open-Meteo i stället för färdiga väderrutor (t.ex. OpenWeatherMap), eftersom det inte kräver nyckel.
-- 10° rutnät räcker för en snygg utsmetad bild och håller nere antalet anrop (683 platser per hämtning, gratisgränsen är 10 000 per dag).
+- 15° rutnät (323 platser per hämtning). Första versionen hade 10° (683 platser) och gick över gränsen 600 per minut, så hela hämtningen föll.
+- Mocken i testerna har samma gräns som Open-Meteo (600 platser per minut) så att det inte händer igen.
 
 ## 8. Kvar att göra
 - Steg 2: tryck på plats.

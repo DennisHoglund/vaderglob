@@ -66,7 +66,9 @@
     try {
       visa(await window.GlobData.hamta(tvinga));
     } catch (e) {
-      $('#status').textContent = 'Kunde inte hämta väder. Kontrollera nätet och tryck på uppdatera.';
+      $('#status').textContent = e.message === 'för många anrop'
+        ? 'Väderservern tar emot för många anrop just nu. Vänta en minut och tryck på uppdatera.'
+        : 'Kunde inte hämta väder. Kontrollera nätet och tryck på uppdatera.';
       $('#status').classList.add('varning');
     } finally {
       hamtar = false;

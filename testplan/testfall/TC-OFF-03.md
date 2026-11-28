@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L83) – *första start utan nät ger ett tydligt felmeddelande* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L106) – *första start utan nät ger ett tydligt felmeddelande* |
 
 ## Steg
 

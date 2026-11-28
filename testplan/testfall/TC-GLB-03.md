@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L31) – *färgskalan går från blått i kyla till rött i värme* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L32) – *färgskalan går från blått i kyla till rött i värme* |
 
 ## Steg
 
