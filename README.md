@@ -20,6 +20,7 @@ Lokalt: `npx http-server . -p 4173` och öppna http://127.0.0.1:4173/
 | `scripts/hamta-vader.js` | Hämtar världens väder till `vader.json` (körs av GitHub var tredje timme) |
 | `farg.js` | Färgskala och kartbild till globen |
 | `glob.js` | 3D-globen (globe.gl) |
+| `plats.js` | Tryck på plats: arket med vädret där |
 | `app.js` | Startar appen, tema, uppdatering |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA |
 | `tests/`, `testplan/` | Playwright-tester och testplan |

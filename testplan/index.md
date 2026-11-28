@@ -5,9 +5,9 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 20 |
-| **Automatiserade** | 17 (körs på iPhone/WebKit och Android/Chromium) |
-| **Manuella** | 3 (kräver riktig iPhone) |
+| **Testfall** | 27 |
+| **Automatiserade** | 23 (körs på iPhone/WebKit och Android/Chromium) |
+| **Manuella** | 4 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
 
@@ -52,3 +52,15 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-DAT-04](testfall/TC-DAT-04.md) | [För gammal väderfil ger direkthämtning](testfall/TC-DAT-04.md) | Medel | 🤖 |
 | [TC-DAT-05](testfall/TC-DAT-05.md) | [Hämtskriptet håller sig under minutgränsen](testfall/TC-DAT-05.md) | Hög | 🤖 |
 | [TC-DAT-06](testfall/TC-DAT-06.md) | [GitHub hämtar väderdata var tredje timme](testfall/TC-DAT-06.md) | Hög | 🖐️ |
+
+## Tryck på plats
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-PLT-01](testfall/TC-PLT-01.md) | [Tryck på varmast-kortet öppnar arket med vädret där](testfall/TC-PLT-01.md) | Hög | 🤖 |
+| [TC-PLT-02](testfall/TC-PLT-02.md) | [Kommande timmar i platsens lokala tid](testfall/TC-PLT-02.md) | Medel | 🤖 |
+| [TC-PLT-03](testfall/TC-PLT-03.md) | [Utan nät visas vädret ur väderfilen](testfall/TC-PLT-03.md) | Hög | 🤖 |
+| [TC-PLT-04](testfall/TC-PLT-04.md) | [Under spärr frågar arket inte väderservern](testfall/TC-PLT-04.md) | Medel | 🤖 |
+| [TC-PLT-05](testfall/TC-PLT-05.md) | [Plats långt från städer visas med koordinater](testfall/TC-PLT-05.md) | Låg | 🤖 |
+| [TC-PLT-06](testfall/TC-PLT-06.md) | [Stäng-knappen stänger arket](testfall/TC-PLT-06.md) | Medel | 🤖 |
+| [TC-PLT-07](testfall/TC-PLT-07.md) | [Tryck var som helst på globen](testfall/TC-PLT-07.md) | Hög | 🖐️ |

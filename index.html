@@ -62,12 +62,44 @@
     <p id="status" class="status" role="status">Hämtar världens väder…</p>
   </main>
 
+  <section id="plats" class="ark" role="dialog" aria-labelledby="plats-namn" hidden>
+    <div class="handtag" aria-hidden="true"></div>
+    <div class="ark-topp">
+      <div>
+        <h2 id="plats-namn">–</h2>
+        <span id="plats-under" class="koord"></span>
+      </div>
+      <button id="plats-stang" class="rund" type="button" aria-label="Stäng">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="ark-temp">
+      <span id="plats-temp" class="jatte">–</span>
+      <div class="ark-beskr">
+        <span id="plats-beskr"></span>
+        <span id="plats-kanns" class="liten"></span>
+        <span id="plats-lokal" class="liten"></span>
+      </div>
+    </div>
+    <div class="rutor3">
+      <div class="ruta"><span class="liten">Vind</span><span id="plats-vind" class="mellan">–</span><span id="plats-vindr" class="liten"></span></div>
+      <div class="ruta"><span class="liten">Nederbörd</span><span id="plats-regn" class="mellan">–</span><span class="liten">senaste timmen</span></div>
+      <div class="ruta"><span class="liten">Luftfuktighet</span><span id="plats-fukt" class="mellan">–</span><span class="liten">relativ</span></div>
+    </div>
+    <div id="plats-timrad" class="timrad">
+      <span class="etikettrad">KOMMANDE TIMMAR</span>
+      <div id="plats-timmar" class="timmar"></div>
+    </div>
+    <p id="plats-kalla" class="status"></p>
+  </section>
+
   <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <script src="config.js"></script>
   <script src="farg.js"></script>
   <script src="data.js"></script>
   <script src="glob.js"></script>
+  <script src="plats.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

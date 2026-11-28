@@ -84,10 +84,25 @@ async function mocka(page) {
     if (api.platser > GRANS_PER_MINUT) {
       return route.fulfill({ status: 429, json: { error: true, reason: api.orsak429 } });
     }
-    const svar = lats.map((lat, i) => ({
-      latitude: lat, longitude: lons[i],
-      current: { time: '2026-11-28T17:00', temperature_2m: fejkTemp(lat, lons[i], api.forskjutning) }
-    }));
+    const current = (u.searchParams.get('current') || '').split(',');
+    const hourly = u.searchParams.get('hourly');
+    const timmar = Number(u.searchParams.get('forecast_hours') || 0);
+    const auto = u.searchParams.get('timezone') === 'auto';
+    const svar = lats.map((lat, i) => {
+      const t = fejkTemp(lat, lons[i], api.forskjutning);
+      const fejk = { temperature_2m: t, apparent_temperature: t - 3, relative_humidity_2m: 64, precipitation: 0.2,
+        weather_code: 3, wind_speed_10m: 5.5, wind_direction_10m: 315 };
+      const c = { time: Math.floor(Date.now() / 1000) };
+      for (const v of current) if (v in fejk) c[v] = fejk[v];
+      const r = { latitude: lat, longitude: lons[i], current: c,
+        utc_offset_seconds: auto ? Math.round(lons[i] / 15) * 3600 : 0 };
+      if (hourly) {
+        const start = Math.floor(Date.now() / 3600000) * 3600;
+        const tid = Array.from({ length: timmar || 24 }, (_, k) => start + k * 3600);
+        r.hourly = { time: tid, temperature_2m: tid.map((_, k) => Math.round((t + k) * 10) / 10) };
+      }
+      return r;
+    });
     await route.fulfill({ json: svar.length === 1 ? svar[0] : svar });
   });
 

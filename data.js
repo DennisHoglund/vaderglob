@@ -179,5 +179,15 @@ window.GlobData = (function () {
     }
   }
 
-  return { hamta, rutnat, franFil };
+  // För plats.js: samma spärr och samma sparade fil
+  function sparrTill() {
+    const s = las(SPARR);
+    return s && s.till > Date.now() ? s.till : null;
+  }
+  function sparadFil() {
+    const f = las(FIL);
+    return f && f.fil ? f.fil : null;
+  }
+
+  return { hamta, rutnat, franFil, sparrTill, lasSparr, sparadFil };
 })();

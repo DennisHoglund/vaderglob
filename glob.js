@@ -4,6 +4,9 @@ window.GlobVy = (function () {
   const LAND = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
   let glob = null;
   let el = null;
+  let etiketter = [];
+  let nal = null;          // vald plats { lat, lon }
+  let vidKlick = null;     // anropas med (lat, lon) när man trycker på globen
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,11 +42,18 @@ window.GlobVy = (function () {
         .htmlAltitude(0.01)
         .htmlElement((d) => {
           const e = document.createElement('div');
+          if (d.nal) {
+            e.className = 'nal';
+            e.innerHTML = '<span></span>';
+            return e;
+          }
           e.className = 'etikett';
           e.innerHTML = '<span class="prick"></span><span class="namn">' + esc(d.namn) + '</span>' +
             '<span class="temp" style="color:' + d.farg + '">' + esc(d.text) + '</span>';
           return e;
         })
+        .onGlobeClick((p) => klick(p))
+        .onPolygonClick((_, __, p) => klick(p))
         .pointOfView(startVy(), 0);
 
       const ctl = glob.controls();
@@ -80,21 +90,37 @@ window.GlobVy = (function () {
     } catch (e) { /* landkonturer är bara pynt */ }
   }
 
-  function visa(data, etiketter) {
-    if (!glob) return;
-    glob.globeImageUrl(window.GlobFarg.textur(data.grid, 1024));
-    glob.htmlElementsData(etiketter);
+  function klick(p) {
+    if (p && typeof p.lat === 'number' && vidKlick) vidKlick(p.lat, p.lng);
   }
 
-  function flygTill(lat, lon) {
+  function ritaElement() {
+    if (!glob) return;
+    glob.htmlElementsData(nal ? etiketter.concat([{ nal: true, lat: nal.lat, lon: nal.lon }]) : etiketter);
+  }
+
+  function visa(data, nyaEtiketter) {
+    if (!glob) return;
+    glob.globeImageUrl(window.GlobFarg.textur(data.grid, 1024));
+    etiketter = nyaEtiketter;
+    ritaElement();
+  }
+
+  function markera(lat, lon) {
+    nal = lat == null ? null : { lat, lon };
+    ritaElement();
+  }
+
+  // forskjut: titta lite söder om platsen så att den hamnar ovanför arket som täcker nedre halvan
+  function flygTill(lat, lon, forskjut) {
     if (!glob) return;
     glob.controls().autoRotate = false;
-    glob.pointOfView({ lat, lng: lon, altitude: 1.8 }, 1200);
+    glob.pointOfView({ lat: Math.max(-85, lat - (forskjut ? 18 : 0)), lng: lon, altitude: 1.8 }, 1200);
   }
 
   // Pausa ritandet när appen inte syns (sparar batteri)
   function pausa() { if (glob) glob.pauseAnimation(); }
   function fortsatt() { if (glob) glob.resumeAnimation(); }
 
-  return { init, visa, flygTill, pausa, fortsatt, finns: () => !!glob };
+  return { init, visa, flygTill, markera, pausa, fortsatt, finns: () => !!glob, vidKlick: (fn) => { vidKlick = fn; } };
 })();

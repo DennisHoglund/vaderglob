@@ -34,12 +34,12 @@
     if (kall) {
       $('#kallast-temp').textContent = grader(kall.t);
       $('#kallast-namn').textContent = kall.namn;
-      $('#kallast').onclick = () => window.GlobVy.flygTill(kall.lat, kall.lon);
+      $('#kallast').onclick = () => { window.GlobVy.flygTill(kall.lat, kall.lon, true); window.GlobPlats.oppna(kall.lat, kall.lon); };
     }
     if (varm) {
       $('#varmast-temp').textContent = grader(varm.t);
       $('#varmast-namn').textContent = varm.namn;
-      $('#varmast').onclick = () => window.GlobVy.flygTill(varm.lat, varm.lon);
+      $('#varmast').onclick = () => { window.GlobVy.flygTill(varm.lat, varm.lon, true); window.GlobPlats.oppna(varm.lat, varm.lon); };
     }
 
     const valda = [];
@@ -93,6 +93,7 @@
   $('#uppdatera').addEventListener('click', () => uppdatera(true));
 
   window.GlobVy.init($('#glob'));
+  window.GlobPlats.init();
   uppdatera(false);
   setInterval(() => { if (document.visibilityState === 'visible') uppdatera(false); }, C.UPPDATERA_MIN * 60000);
   document.addEventListener('visibilitychange', () => {

@@ -39,8 +39,13 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Filen räknas som för gammal om den inte har någon timme inom den senaste timmen. Då används reserven.
 - Format (`v: 1`): `skapad`, `steg`, `timmar` (ms), `lats`, `lons`, `grid.{temp,vind,vindr,regn}[timme][lat*nLon+lon]`, `stader[{namn,lat,lon,temp[],vind[],vindr[],regn[]}]`.
 
-### 4.3 Tryck på plats (steg 3 – kvar)
-Tryck var som helst på globen → ark med temperatur, känns som, vind, nederbörd, luftfuktighet och kommande timmar.
+### 4.3 Tryck på plats (steg 3 – klar)
+- Tryck var som helst på globen (land eller hav), eller på kallast/varmast-korten → vit nål på platsen och ett ark glider upp (`plats.js`, `GlobPlats`).
+- Rubrik: närmaste stad om den ligger inom 150 km, annars koordinaterna (N/S, Ö/V) och ”Närmast: stad (km)”.
+- Arket visar temperatur, väderbeskrivning (WMO-kod på svenska), känns som, lokal tid, vind (m/s + riktning), nederbörd senaste timmen, luftfuktighet och 6 kommande timmar i platsens lokala tid med färgstapel.
+- Först visas värden ur väderfilen direkt (interpolerade, fungerar offline). Sedan hämtas detaljer för just platsen från Open-Meteo: **ett anrop med en plats per tryck** (`timezone=auto`).
+- Under spärr (429) frågas inte servern. Utan nät eller under spärr står det ”Från väderfilen – …”.
+- Testbart utan WebGL: `GlobPlats.oppna(lat, lon)`. `body[data-plats-klar]` sätts när hämtningen är klar.
 
 ### 4.4 Vind och nederbörd (steg 4 – kvar)
 Flikarna Vind och Nederbörd byter vad globen färgas efter. Datan finns redan i väderfilen. Nu inaktiva.
@@ -68,6 +73,5 @@ Flikarna Vind och Nederbörd byter vad globen färgas efter. Datan finns redan i
 - Väderfilen via GitHub Actions (steg 2): telefonen frågar aldrig Open-Meteo i normalfallet, så gränsen per IP (som delas på mobilnätet) spelar ingen roll, och rutnätet kan vara tätare.
 
 ## 8. Kvar att göra
-- Steg 3: tryck på plats.
 - Steg 4: vind och nederbörd.
 - Idéer: dag/natt-skuggning, tätare rutnät när man zoomar in.
