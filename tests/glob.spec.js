@@ -6,9 +6,9 @@ test.describe('Globen', () => {
   }, async ({ appen: page, api }) => {
     await expect(page.locator('#status')).toContainText('Väder kl');
     await expect(page.locator('#status')).toContainText('Open-Meteo');
-    // Med fejkdatan är det kallast i Kiruna och varmast i Alice Springs
-    await expect(page.locator('#kallast-namn')).toHaveText('Kiruna');
-    await expect(page.locator('#kallast-temp')).toHaveText('−26°');
+    // Med fejkdatan är det kallast i Longyearbyen och varmast i Alice Springs
+    await expect(page.locator('#kallast-namn')).toHaveText('Longyearbyen');
+    await expect(page.locator('#kallast-temp')).toHaveText('−34°');
     await expect(page.locator('#varmast-namn')).toHaveText('Alice Springs');
     await expect(page.locator('#varmast-temp')).toHaveText('+36°');
     expect(api.filAnrop).toBe(1);
@@ -22,8 +22,10 @@ test.describe('Globen', () => {
     await expect(glob.locator('canvas').or(glob.locator('.glob-fel'))).toBeVisible();
     if (await glob.locator('canvas').count()) {
       await page.evaluate(() => window.GlobVy.fortsatt()); // etiketterna ritas när globen ritas
-      await expect(glob.locator('.etikett')).toHaveCount(3);
+      // Alla städer finns som etiketter, men bara de som får plats utan att krocka syns
       await expect(glob.locator('.etikett', { hasText: 'Stockholm' })).toHaveCount(1);
+      await expect(glob.locator('.etikett[data-syns="ja"]').nth(2)).toBeVisible();
+      expect(await glob.locator('.etikett[data-syns="ja"]').count()).toBeLessThanOrEqual(40);
     }
   });
 
@@ -119,7 +121,7 @@ test.describe('Offline och cache', () => {
     api.nere = true;
     await page.getByRole('button', { name: 'Uppdatera' }).click();
     await expect(page.locator('#status')).toContainText('Offline – visar väder från');
-    await expect(page.locator('#kallast-namn')).toHaveText('Kiruna');
+    await expect(page.locator('#kallast-namn')).toHaveText('Longyearbyen');
     await bild(page, 'Offline');
   });
 
@@ -167,9 +169,9 @@ test.describe('Väderfilen', () => {
     await page.goto('./');
     await expect(page.locator('#status')).toContainText('Uppdaterad');
     await expect(page.locator('#varmast-namn')).toHaveText('Alice Springs');
-    // 9 × 18 rutnätspunkter + 35 städer = 197 platser i omgångar om 100, under gränsen 600/minut
-    expect(api.anrop).toBe(2);
-    expect(api.platser).toBe(197);
+    // 9 × 18 rutnätspunkter + 142 städer = 304 platser i omgångar om 100, under gränsen 600/minut
+    expect(api.anrop).toBe(4);
+    expect(api.platser).toBe(304);
   });
 
   test('är väderfilen för gammal frågar appen Open-Meteo direkt', {
@@ -179,7 +181,7 @@ test.describe('Väderfilen', () => {
     await page.goto('./');
     await expect(page.locator('#status')).toContainText('Uppdaterad');
     expect(api.filAnrop).toBe(1);
-    expect(api.anrop).toBe(2);
+    expect(api.anrop).toBe(4);
   });
 
   test('hämtskriptet håller sig under Open-Meteos minutgräns och skriver rätt format', {
@@ -219,7 +221,7 @@ test.describe('Väderfilen', () => {
     expect(data.grid.temp[0]).toHaveLength(648);
     expect(data.grid.temp[0][0]).toBe(1.2);
     expect(data.grid.vindr[0][0]).toBe(182);
-    expect(data.stader).toHaveLength(35);
+    expect(data.stader).toHaveLength(142);
     expect(data.stader[0]).toMatchObject({ namn: 'Stockholm', temp: expect.any(Array) });
   });
 });

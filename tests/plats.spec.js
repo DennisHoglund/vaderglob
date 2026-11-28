@@ -66,11 +66,11 @@ test.describe('Tryck på plats', () => {
     await expect(page.locator('#plats-temp')).toHaveText(/^[−+]?\d+°$/);
   });
 
-  test('plats långt från städer visas med koordinater och närmaste stad', {
+  test('plats ute på havet visas med koordinater och närmaste stad', {
     annotation: { type: 'testfall', description: 'TC-PLT-05' }
   }, async ({ appen: page }) => {
-    await page.evaluate(() => window.GlobPlats.oppna(63.0, 15.0));
-    await expect(page.locator('#plats-namn')).toHaveText('63,0° N · 15,0° Ö');
+    await page.evaluate(() => window.GlobPlats.oppna(45.0, -30.0));
+    await expect(page.locator('#plats-namn')).toHaveText('45,0° N · 30,0° V');
     await expect(page.locator('#plats-under')).toContainText('Närmast:');
   });
 

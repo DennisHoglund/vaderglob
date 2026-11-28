@@ -91,10 +91,17 @@
       }
     }
 
-    const valda = [];
-    const extra = l === 'regn' ? [max] : [min, max];
-    for (const s of [sthlm].concat(extra)) if (s && !valda.includes(s)) valda.push(s);
-    window.GlobVy.visa(data, valda.map((s) => ({ ...s, text: F.format(s[falt], l), farg: l === 'temp' ? F.css(s[falt], l) : null })), l);
+    // Alla städer blir etiketter. Prioritet: Stockholm och ytterligheterna först, sedan listans ordning.
+    const viktiga = [sthlm].concat(l === 'regn' ? [max] : [min, max]).filter(Boolean);
+    const etiketter = data.stader.map((s, i) => {
+      const viktig = viktiga.includes(s);
+      return {
+        namn: s.namn, lat: s.lat, lon: s.lon, viktig,
+        prio: viktig ? viktiga.indexOf(s) : 10 + i,
+        text: F.format(s[falt], l), farg: l === 'temp' ? F.css(s[falt], l) : null
+      };
+    });
+    window.GlobVy.visa(data, etiketter, l);
     ritaLegend(l);
     ritaFlikar(data);
 

@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L136) – *appen läser väderfilen från GitHub och frågar inte Open-Meteo* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L138) – *appen läser väderfilen från GitHub och frågar inte Open-Meteo* |
 
 ## Steg
 

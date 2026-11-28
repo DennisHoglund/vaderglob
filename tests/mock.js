@@ -36,8 +36,8 @@ function fejkFil(forskjutning, timmarBakat) {
   const punkter = [];
   for (const lat of lats) for (const lon of lons) punkter.push({ lat, lon });
   const t = (p, k) => Math.round((fejkTemp(p.lat, p.lon, forskjutning) + k) * 10) / 10;
-  // Vind ökar mot polerna (McMurdo blåsigast, Nairobi lugnast).
-  // Nederbörd bara mellan 0° och 40° ost, mest längst österut (Moskva mest, 10 städer regnar).
+  // Vind ökar mot polerna (Sydpolen blåsigast, Quito lugnast).
+  // Nederbörd bara mellan 0° och 40° ost, mest längst österut (Dar es-Salaam mest, 46 städer regnar).
   const vind = (p) => Math.round(Math.abs(p.lat) / 5 * 10) / 10;
   const regn = (p) => (p.lon > 0 && p.lon < 40 ? Math.round(p.lon / 20 * 10) / 10 : 0);
   const grid = { temp: [], vind: [], vindr: [], regn: [] };

@@ -99,11 +99,15 @@ h1 { margin: 4px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
   background: var(--etikett-bg); border: 1px solid var(--kant);
   border-radius: 10px; padding: 4px 8px;
   transform: translate(-6px, -50%);
-  white-space: nowrap; pointer-events: none;
+  white-space: nowrap; pointer-events: auto; cursor: pointer;
+  padding: 3px 7px; gap: 5px;
 }
+.etikett.viktig { padding: 4px 8px; gap: 6px; border-color: var(--text2); }
 .etikett .prick { width: 6px; height: 6px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.3); align-self: center; }
-.etikett .namn { font-size: 12px; color: var(--text); }
-.etikett .temp { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; text-shadow: 0 0 2px rgba(0,0,0,.6); }
+.etikett .namn { font-size: 11px; color: var(--text); }
+.etikett .temp { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; text-shadow: 0 0 2px rgba(0,0,0,.6); }
+.etikett.viktig .namn { font-size: 12px; }
+.etikett.viktig .temp { font-size: 13px; }
 
 .lager {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;

@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L185) – *hämtskriptet håller sig under Open-Meteos minutgräns och skriver rätt format* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L187) – *hämtskriptet håller sig under Open-Meteos minutgräns och skriver rätt format* |
 
 ## Steg
 

@@ -5,9 +5,9 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 32 |
+| **Testfall** | 33 |
 | **Automatiserade** | 28 (körs på iPhone/WebKit och Android/Chromium) |
-| **Manuella** | 4 (kräver riktig iPhone) |
+| **Manuella** | 5 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
 
@@ -26,6 +26,7 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-GLB-07](testfall/TC-GLB-07.md) | [Uppdatera direkt efter hämtning frågar inte servern igen](testfall/TC-GLB-07.md) | Medel | 🤖 |
 | [TC-GLB-08](testfall/TC-GLB-08.md) | [För många anrop ger tydligt meddelande](testfall/TC-GLB-08.md) | Medel | 🤖 |
 | [TC-GLB-09](testfall/TC-GLB-09.md) | [Efter för många anrop väntar appen innan den frågar igen](testfall/TC-GLB-09.md) | Hög | 🤖 |
+| [TC-GLB-10](testfall/TC-GLB-10.md) | [Fler städer syns när man zoomar in](testfall/TC-GLB-10.md) | Medel | 🖐️ |
 
 ## Offline
 

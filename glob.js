@@ -47,9 +47,14 @@ window.GlobVy = (function () {
             e.innerHTML = '<span></span>';
             return e;
           }
-          e.className = 'etikett';
+          e.className = 'etikett' + (d.viktig ? ' viktig' : '');
           e.innerHTML = '<span class="prick"></span><span class="namn">' + esc(d.namn) + '</span>' +
             '<span class="temp"' + (d.farg ? ' style="color:' + d.farg + '"' : '') + '>' + esc(d.text) + '</span>';
+          e.style.visibility = 'hidden'; // rensa() bestämmer vilka som syns
+          // Tryck på en etikett öppnar vädret där
+          e.addEventListener('click', (ev) => { ev.stopPropagation(); if (vidKlick) vidKlick(d.lat, d.lon); });
+          d.el = e;
+          schemalagRensa();
           return e;
         })
         .onGlobeClick((p) => klick(p))
@@ -57,6 +62,7 @@ window.GlobVy = (function () {
         .pointOfView(startVy(), 0);
 
       const ctl = glob.controls();
+      ctl.addEventListener('change', schemalagRensa);
       ctl.autoRotate = true;
       ctl.autoRotateSpeed = 0.35;
       ctl.enableDamping = true;
@@ -90,6 +96,49 @@ window.GlobVy = (function () {
     } catch (e) { /* landkonturer är bara pynt */ }
   }
 
+  // ---------- Etiketter som inte krockar ----------
+  // Etiketterna går igenom i prioritetsordning. En etikett visas om platsen är på globens framsida
+  // och rutan inte överlappar en etikett som redan visas. Zoomar man in får fler plats.
+  const MAX_SYNLIGA = 40;
+  let rensaVantar = false;
+  let senastRensad = 0;
+
+  function schemalagRensa() {
+    if (rensaVantar) return;
+    rensaVantar = true;
+    const vanta = Math.max(0, 120 - (Date.now() - senastRensad));
+    setTimeout(() => requestAnimationFrame(() => { rensaVantar = false; senastRensad = Date.now(); rensa(); }), vanta);
+  }
+
+  function vinkel(lat1, lon1, lat2, lon2) {
+    const r = Math.PI / 180;
+    const c = Math.sin(lat1 * r) * Math.sin(lat2 * r) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lon2 - lon1) * r);
+    return Math.acos(Math.max(-1, Math.min(1, c))) / r;
+  }
+
+  function rensa() {
+    if (!glob) return;
+    const pov = glob.pointOfView();
+    // Horisonten sett från kameran (globens radie = 1, höjd i radier), med lite marginal
+    const horisont = Math.acos(1 / (1 + pov.altitude)) * 180 / Math.PI - 4;
+    const placerade = [];
+    let antal = 0;
+    for (const d of etiketter.slice().sort((a, b) => a.prio - b.prio)) {
+      if (!d.el) continue;
+      let syns = antal < MAX_SYNLIGA && vinkel(pov.lat, pov.lng, d.lat, d.lon) < horisont;
+      if (syns) {
+        const p = glob.getScreenCoords(d.lat, d.lon, 0.01);
+        const w = d.el.offsetWidth || 90, h = d.el.offsetHeight || 22;
+        const ruta = { x1: p.x - 8, y1: p.y - h / 2 - 2, x2: p.x - 8 + w + 4, y2: p.y + h / 2 + 2 };
+        syns = !placerade.some((r) => ruta.x1 < r.x2 && ruta.x2 > r.x1 && ruta.y1 < r.y2 && ruta.y2 > r.y1);
+        if (syns) placerade.push(ruta);
+      }
+      d.el.style.visibility = syns ? 'visible' : 'hidden';
+      d.el.dataset.syns = syns ? 'ja' : 'nej';
+      if (syns) antal++;
+    }
+  }
+
   function klick(p) {
     if (p && typeof p.lat === 'number' && vidKlick) vidKlick(p.lat, p.lng);
   }
@@ -105,6 +154,7 @@ window.GlobVy = (function () {
     glob.globeImageUrl(window.GlobFarg.textur(grid, 1024, data.lager && data.lager[lager] ? lager : 'temp'));
     etiketter = nyaEtiketter;
     ritaElement();
+    schemalagRensa();
   }
 
   function markera(lat, lon) {
@@ -117,11 +167,12 @@ window.GlobVy = (function () {
     if (!glob) return;
     glob.controls().autoRotate = false;
     glob.pointOfView({ lat: Math.max(-85, lat - (forskjut ? 18 : 0)), lng: lon, altitude: 1.8 }, 1200);
+    setTimeout(schemalagRensa, 1250);
   }
 
   // Pausa ritandet när appen inte syns (sparar batteri)
   function pausa() { if (glob) glob.pauseAnimation(); }
-  function fortsatt() { if (glob) glob.resumeAnimation(); }
+  function fortsatt() { if (glob) { glob.resumeAnimation(); schemalagRensa(); } }
 
   return { init, visa, flygTill, markera, pausa, fortsatt, finns: () => !!glob, vidKlick: (fn) => { vidKlick = fn; } };
 })();

@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L74) – *efter för många anrop frågar appen inte servern igen förrän spärren gått ut* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L76) – *efter för många anrop frågar appen inte servern igen förrän spärren gått ut* |
 
 ## Steg
 

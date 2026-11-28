@@ -19,21 +19,23 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 ## 4. Funktioner
 ### 4.1 Globen (steg 1 – klar)
 - 3D-glob som snurrar långsamt av sig själv och slutar när man rör den. Dra för att snurra, nyp för att zooma.
-- Vädret kommer från väderfilen (se 4.2): rutnät var 10:e grad (18 × 36 = 648 punkter) plus 35 städer.
-- Reserv om filen saknas eller är för gammal: appen frågar Open-Meteo direkt med rutnät var 20:e grad (9 × 18 = 162 punkter) + 35 städer = 197 platser, i anrop om 100 koordinater.
+- Vädret kommer från väderfilen (se 4.2): rutnät var 10:e grad (18 × 36 = 648 punkter) plus 142 städer.
+- Reserv om filen saknas eller är för gammal: appen frågar Open-Meteo direkt med rutnät var 20:e grad (9 × 18 = 162 punkter) + 142 städer = 304 platser, i anrop om 100 koordinater.
 - Open-Meteos gratisnivå räknar **varje plats som ett anrop**: högst 600 per minut, 5 000 per timme och 10 000 per dag (per IP). Därför bara en hämtning åt gången och uppdatera-knappen hämtar bara om datan är äldre än en minut.
 - Svarar servern 429 sparas en spärr (`vaderglob-sparr`) efter vilken gräns som nåddes: minut → 65 s, timme → 1 h, dygn → 6 h. Under spärren frågar appen inte servern, utan visar senaste datan och ”Nytt försök kl HH:MM”.
 - Ny version av appen (service worker) laddar inte om sidan mitt i en hämtning och inte vid första installationen – annars blir det två hämtningar direkt efter varandra.
 - Rutnätet interpoleras bilinjärt till en kartbild (1024 × 512) som läggs på globen.
-- Etiketter för Stockholm samt kallaste och varmaste staden.
+- 142 städer över hela världen (`config.js`, ordningen är prioritet; svenska och nordiska städer först).
+- Alla städer blir etiketter, men `GlobVy` visar bara de som ligger på globens framsida och inte krockar med en etikett som redan visas (högst 40). Stockholm och ytterligheterna för valt lager går först. Zoomar man in får fler plats. Uppdateras när globen rör sig (högst var 120:e ms).
+- Tryck på en etikett öppnar arket för staden.
 - Kort med kallast och varmast just nu. Tryck på ett kort så vrids globen dit.
 - Statusrad med tid för senaste hämtning.
 - Saknas WebGL visas ett meddelande och siffrorna fungerar ändå.
 
 ### 4.2 Väderfilen från GitHub (steg 2 – klar)
 - `.github/workflows/vader.yml` kör `scripts/hamta-vader.js` var tredje timme (`7 */3 * * *`), manuellt och vid ändring av skriptet eller `config.js`.
-- Skriptet hämtar 648 rutnätspunkter + 35 städer = 683 platser, **timvis från förra timmen och 8 timmar framåt**: temperatur, vind (m/s), vindriktning och nederbörd.
-  Det pausar så att högst 500 platser frågas per minut och försöker igen vid 429. 8 körningar × 683 ≈ 5 500 anrop per dygn (gräns 10 000).
+- Skriptet hämtar 648 rutnätspunkter + 142 städer = 790 platser, **timvis från förra timmen och 8 timmar framåt**: temperatur, vind (m/s), vindriktning och nederbörd.
+  Det pausar så att högst 500 platser frågas per minut och försöker igen vid 429. 8 körningar × 790 ≈ 6 300 anrop per dygn (gräns 10 000).
 - Filen pushas med `--force` till grenen `data` (bara senaste filen, ingen historik) och läses från `https://raw.githubusercontent.com/DennisHoglund/vaderglob/data/vader.json`.
 - Appen väljer själv timmen som gäller nu, så globen byter timme utan nya hämtningar. Filen hämtas igen om den är äldre än 15 minuter (gratis, ingen gräns).
 - Filen räknas som för gammal om den inte har någon timme inom den senaste timmen. Då används reserven.
@@ -74,7 +76,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 
 ## 7. Beslut
 - Open-Meteo i stället för färdiga väderrutor (t.ex. OpenWeatherMap), eftersom det inte kräver nyckel.
-- 20° rutnät (197 platser per hämtning). 10° (683 platser) gick över gränsen 600 per minut. 15° (323) räckte inte heller när sidan laddades om av en ny service worker mitt i hämtningen.
+- Reserven: 20° rutnät (i dag 304 platser per hämtning med 142 städer). 10° (683 platser med 35 städer) gick över gränsen 600 per minut. 15° (323) räckte inte heller när sidan laddades om av en ny service worker mitt i hämtningen.
 - Mocken i testerna har samma gräns som Open-Meteo (600 platser per minut) så att det inte händer igen.
 
 - Väderfilen via GitHub Actions (steg 2): telefonen frågar aldrig Open-Meteo i normalfallet, så gränsen per IP (som delas på mobilnätet) spelar ingen roll, och rutnätet kan vara tätare.

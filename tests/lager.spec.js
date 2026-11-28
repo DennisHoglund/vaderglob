@@ -9,10 +9,10 @@ test.describe('Lager', () => {
     await expect(flik).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tab', { name: 'Temperatur' })).toHaveAttribute('aria-selected', 'false');
     await expect(page.locator('#varmast-rubrik')).toHaveText('Blåsigast just nu');
-    await expect(page.locator('#varmast-namn')).toHaveText('McMurdo');
-    await expect(page.locator('#varmast-temp')).toHaveText('16 m/s');
+    await expect(page.locator('#varmast-namn')).toHaveText('Sydpolen');
+    await expect(page.locator('#varmast-temp')).toHaveText('18 m/s');
     await expect(page.locator('#kallast-rubrik')).toHaveText('Lugnast just nu');
-    await expect(page.locator('#kallast-namn')).toHaveText('Nairobi');
+    await expect(page.locator('#kallast-namn')).toHaveText('Quito');
     await expect(page.locator('#kallast-temp')).toHaveText('0 m/s');
     await expect(page.locator('#skalatext span').first()).toHaveText('0');
     await expect(page.locator('.skala')).toHaveAttribute('aria-label', /m\/s/);
@@ -24,14 +24,14 @@ test.describe('Lager', () => {
   }, async ({ appen: page }) => {
     await page.getByRole('tab', { name: 'Nederbörd' }).click();
     await expect(page.locator('#kallast-rubrik')).toHaveText('Nederbörd just nu');
-    await expect(page.locator('#kallast-temp')).toHaveText('10 av 35');
+    await expect(page.locator('#kallast-temp')).toHaveText('46 av 142');
     await expect(page.locator('#varmast-rubrik')).toHaveText('Mest nederbörd');
-    await expect(page.locator('#varmast-namn')).toHaveText('Moskva');
-    await expect(page.locator('#varmast-temp')).toHaveText('1,9 mm');
+    await expect(page.locator('#varmast-namn')).toHaveText('Dar es-Salaam');
+    await expect(page.locator('#varmast-temp')).toHaveText('2 mm');
     await bild(page, 'Nederbörd');
-    // Tryck på kortet öppnar vädret i Moskva
+    // Tryck på kortet öppnar vädret i Dar es-Salaam
     await page.locator('#varmast').click();
-    await expect(page.locator('#plats-namn')).toHaveText('Moskva');
+    await expect(page.locator('#plats-namn')).toHaveText('Dar es-Salaam');
   });
 
   test('valt lager finns kvar efter omstart', {

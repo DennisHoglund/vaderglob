@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L175) – *är väderfilen för gammal frågar appen Open-Meteo direkt* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L177) – *är väderfilen för gammal frågar appen Open-Meteo direkt* |
 
 ## Steg
 
