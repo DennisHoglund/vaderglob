@@ -47,6 +47,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Arket visar temperatur, väderbeskrivning (WMO-kod på svenska), känns som, lokal tid, vind (m/s + riktning), nederbörd senaste timmen, luftfuktighet och 6 kommande timmar i platsens lokala tid med färgstapel.
 - Först visas värden ur väderfilen direkt (interpolerade, fungerar offline). Sedan hämtas detaljer för just platsen från Open-Meteo: **ett anrop med en plats per tryck** (`timezone=auto`).
 - Under spärr (429) frågas inte servern. Utan nät eller under spärr står det ”Från väderfilen – …”.
+- Globen har ett eget staplingslager (`z-index: 0; isolation: isolate`) så att etiketterna aldrig syns igenom arket.
 - Testbart utan WebGL: `GlobPlats.oppna(lat, lon)`. `body[data-plats-klar]` sätts när hämtningen är klar.
 
 ### 4.4 Vind och nederbörd (steg 4 – klar)

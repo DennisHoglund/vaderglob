@@ -74,6 +74,29 @@ test.describe('Tryck på plats', () => {
     await expect(page.locator('#plats-under')).toContainText('Närmast:');
   });
 
+  test('globens etiketter syns inte igenom arket', {
+    annotation: { type: 'testfall', description: 'TC-PLT-08' }
+  }, async ({ appen: page }) => {
+    await page.evaluate(() => window.GlobVy.fortsatt()); // etiketterna ritas när globen ritas
+    await page.locator('#varmast').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.waitForTimeout(1600); // globen har flugit klart och etiketterna har placerats om
+    // För varje synlig etikett som ligger under arket: det som syns i den punkten ska vara arket
+    const iGenom = await page.evaluate(() => {
+      const ark = document.querySelector('#plats').getBoundingClientRect();
+      const fel = [];
+      for (const e of document.querySelectorAll('.etikett[data-syns="ja"]')) {
+        const r = e.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        if (x < ark.left || x > ark.right || y < ark.top + 30 || y > ark.bottom) continue;
+        const overst = document.elementFromPoint(x, y);
+        if (!overst || !overst.closest('#plats')) fel.push(e.textContent);
+      }
+      return fel;
+    });
+    expect(iGenom).toEqual([]);
+  });
+
   test('stäng-knappen stänger arket', {
     annotation: { type: 'testfall', description: 'TC-PLT-06' }
   }, async ({ appen: page }) => {
