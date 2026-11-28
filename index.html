@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Väderglob">
+  <title>Väderglob</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topp">
+      <div>
+        <span class="etikettrad">VÄDERGLOB</span>
+        <h1>Världen just nu</h1>
+      </div>
+      <div class="knappar">
+        <button id="tema" class="rund" type="button" aria-label="Tema: auto">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" class="fylld"></path></svg>
+        </button>
+        <button id="uppdatera" class="rund" type="button" aria-label="Uppdatera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="glob" class="glob" aria-label="Jordglob färgad efter aktuell temperatur" role="img"></div>
+
+    <div class="lager" role="tablist" aria-label="Lager">
+      <button role="tab" aria-selected="true" type="button" class="vald">Temperatur</button>
+      <button role="tab" aria-selected="false" type="button" disabled title="Kommer snart">Vind</button>
+      <button role="tab" aria-selected="false" type="button" disabled title="Kommer snart">Nederbörd</button>
+    </div>
+
+    <div class="skala" aria-label="Färgskala från −40 till +48 grader">
+      <div class="skalaband"></div>
+      <div class="skalatext"><span style="left:0%">−40°</span><span style="left:22.7%">−20°</span><span style="left:45.5%">0°</span><span style="left:68.2%">+20°</span><span style="left:90.9%">+40°</span></div>
+    </div>
+
+    <div class="kort2">
+      <button id="kallast" class="kort" type="button">
+        <span class="liten">Kallast just nu</span>
+        <span id="kallast-temp" class="stor kall">–</span>
+        <span id="kallast-namn" class="plats">&nbsp;</span>
+      </button>
+      <button id="varmast" class="kort" type="button">
+        <span class="liten">Varmast just nu</span>
+        <span id="varmast-temp" class="stor varm">–</span>
+        <span id="varmast-namn" class="plats">&nbsp;</span>
+      </button>
+    </div>
+
+    <p id="status" class="status" role="status">Hämtar världens väder…</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="config.js"></script>
+  <script src="farg.js"></script>
+  <script src="data.js"></script>
+  <script src="glob.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

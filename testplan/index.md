@@ -1,0 +1,40 @@
+# Testplan · Väderglob
+
+Testfall för Väderglob som docs-as-code. Varje testfall har steg-för-steg-instruktioner så att det kan köras manuellt på telefonen.
+Automatiserade testfall körs dessutom av Playwright vid varje commit och är kopplade via sitt ID.
+
+| | |
+|---|---|
+| **Testfall** | 11 |
+| **Automatiserade** | 9 (körs på iPhone/WebKit och Android/Chromium) |
+| **Manuella** | 2 (kräver riktig iPhone) |
+| **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
+| **Krav** | [SPEC.md](../SPEC.md) |
+
+**Typ:** 🤖 automatiserad · 🖐️ manuell  **Prioritet:** Hög = måste fungera, Medel = viktig, Låg = bekvämlighet
+
+## Globen
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-GLB-01](testfall/TC-GLB-01.md) | [Världens väder hämtas och kallast/varmast visas](testfall/TC-GLB-01.md) | Hög | 🤖 |
+| [TC-GLB-02](testfall/TC-GLB-02.md) | [Globen ritas med etiketter](testfall/TC-GLB-02.md) | Hög | 🤖 |
+| [TC-GLB-03](testfall/TC-GLB-03.md) | [Färgskalan blått–gult–rött](testfall/TC-GLB-03.md) | Medel | 🤖 |
+| [TC-GLB-04](testfall/TC-GLB-04.md) | [Uppdatera hämtar nytt väder](testfall/TC-GLB-04.md) | Hög | 🤖 |
+| [TC-GLB-05](testfall/TC-GLB-05.md) | [Tryck på kort flyger till platsen](testfall/TC-GLB-05.md) | Låg | 🤖 |
+| [TC-GLB-06](testfall/TC-GLB-06.md) | [Snurra och zooma globen med fingret](testfall/TC-GLB-06.md) | Hög | 🖐️ |
+
+## Offline
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-OFF-01](testfall/TC-OFF-01.md) | [Färsk data återanvänds vid omstart](testfall/TC-OFF-01.md) | Medel | 🤖 |
+| [TC-OFF-02](testfall/TC-OFF-02.md) | [Utan nät visas senaste vädret](testfall/TC-OFF-02.md) | Hög | 🤖 |
+| [TC-OFF-03](testfall/TC-OFF-03.md) | [Första start utan nät ger felmeddelande](testfall/TC-OFF-03.md) | Medel | 🤖 |
+| [TC-OFF-04](testfall/TC-OFF-04.md) | [Appen startar från hemskärmen utan nät](testfall/TC-OFF-04.md) | Medel | 🖐️ |
+
+## Tema
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-TEM-01](testfall/TC-TEM-01.md) | [Temaknappen växlar och sparas](testfall/TC-TEM-01.md) | Låg | 🤖 |

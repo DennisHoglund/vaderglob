@@ -1,0 +1,100 @@
+// 3D-globen (globe.gl). Går det inte att visa WebGL fortsätter appen ändå med siffrorna.
+window.GlobVy = (function () {
+  const C = window.GlobConfig;
+  const LAND = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
+  let glob = null;
+  let el = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function storlek() {
+    if (!glob || !el) return;
+    glob.width(el.clientWidth).height(el.clientHeight);
+  }
+
+  // Backa kameran på smala, höga ytor så att hela globen får plats
+  function startVy() {
+    const w = el.clientWidth || 1, h = el.clientHeight || 1;
+    return Object.assign({}, C.START_VY, { altitude: C.START_VY.altitude * Math.max(1, Math.sqrt(h / w)) });
+  }
+
+  function init(container) {
+    el = container;
+    try {
+      if (typeof window.Globe !== 'function') throw new Error('globe.gl laddades inte');
+      glob = window.Globe({ animateIn: true })(el)
+        .backgroundColor('rgba(0,0,0,0)')
+        .showAtmosphere(true)
+        .atmosphereColor('#4aa3ff')
+        .atmosphereAltitude(0.18)
+        .showGraticules(true)
+        .polygonCapColor(() => 'rgba(0,0,0,0)')
+        .polygonSideColor(() => 'rgba(0,0,0,0)')
+        .polygonStrokeColor(() => 'rgba(8,12,22,0.6)')
+        .polygonAltitude(0.004)
+        .htmlLat((d) => d.lat)
+        .htmlLng((d) => d.lon)
+        .htmlAltitude(0.01)
+        .htmlElement((d) => {
+          const e = document.createElement('div');
+          e.className = 'etikett';
+          e.innerHTML = '<span class="prick"></span><span class="namn">' + esc(d.namn) + '</span>' +
+            '<span class="temp" style="color:' + d.farg + '">' + esc(d.text) + '</span>';
+          return e;
+        })
+        .pointOfView(startVy(), 0);
+
+      const ctl = glob.controls();
+      ctl.autoRotate = true;
+      ctl.autoRotateSpeed = 0.35;
+      ctl.enableDamping = true;
+      // Sluta snurra av sig själv när man rör globen
+      el.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { passive: true });
+
+      // Begränsa upplösningen så att globen inte drar onödigt mycket batteri
+      glob.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      storlek();
+      window.addEventListener('resize', storlek);
+      laddaLand();
+      // I testerna ritas WebGL i mjukvara och tar hela processorn: där pausas globen
+      // och ritas bara när en skärmdump tas.
+      if (window.VADERGLOB_TEST && window.VADERGLOB_TEST.pausaGlob) glob.pauseAnimation();
+      return true;
+    } catch (e) {
+      console.warn('Globen kunde inte visas:', e);
+      glob = null;
+      el.classList.add('ingen-glob');
+      el.innerHTML = '<p class="glob-fel">3D-globen kunde inte visas på den här enheten.</p>';
+      return false;
+    }
+  }
+
+  async function laddaLand() {
+    try {
+      if (!window.topojson) return;
+      const res = await fetch(LAND);
+      const world = await res.json();
+      glob.polygonsData(window.topojson.feature(world, world.objects.countries).features);
+    } catch (e) { /* landkonturer är bara pynt */ }
+  }
+
+  function visa(data, etiketter) {
+    if (!glob) return;
+    glob.globeImageUrl(window.GlobFarg.textur(data.grid, 1024));
+    glob.htmlElementsData(etiketter);
+  }
+
+  function flygTill(lat, lon) {
+    if (!glob) return;
+    glob.controls().autoRotate = false;
+    glob.pointOfView({ lat, lng: lon, altitude: 1.8 }, 1200);
+  }
+
+  // Pausa ritandet när appen inte syns (sparar batteri)
+  function pausa() { if (glob) glob.pauseAnimation(); }
+  function fortsatt() { if (glob) glob.resumeAnimation(); }
+
+  return { init, visa, flygTill, pausa, fortsatt, finns: () => !!glob };
+})();

@@ -1,0 +1,18 @@
+{
+  "name": "vaderglob",
+  "private": true,
+  "description": "Väderglob – PWA med jordglob färgad efter aktuell temperatur",
+  "scripts": {
+    "test": "node tests/kontrollera-testplan.js && playwright test",
+    "testplan": "node tests/kontrollera-testplan.js",
+    "test:ui": "playwright test --ui",
+    "rapport": "npx http-server rapport -p 9324 -o"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "globe.gl": "2.46.2",
+    "http-server": "^14.1.1",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
