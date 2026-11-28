@@ -1,15 +1,61 @@
-// Hämtar aktuell temperatur från Open-Meteo för ett rutnät över jorden och för namngivna städer.
-// Senaste lyckade hämtning sparas i localStorage så att appen fungerar offline.
+// Väderdata till globen.
 //
-// Open-Meteo räknar varje plats som ett anrop: högst 600/minut, 5 000/timme, 10 000/dygn per IP.
-// Svarar servern 429 sparas en spärr så att appen inte frågar igen förrän gränsen har gått ut.
+// 1. I första hand läses vader.json, som GitHub Actions hämtar från Open-Meteo var tredje timme
+//    (10° rutnät, några timmar framåt). Appen väljer själv timmen som gäller just nu, så globen
+//    följer med timme för timme utan nya hämtningar.
+// 2. Saknas filen eller är den för gammal frågas Open-Meteo direkt (20° rutnät, 197 platser).
+//    Open-Meteo räknar varje plats som ett anrop: högst 600/minut, 5 000/timme, 10 000/dygn per IP.
+//    Svarar servern 429 sparas en spärr så att appen inte frågar igen förrän gränsen har gått ut.
+//
+// Allt sparas i localStorage så att appen fungerar offline.
 window.GlobData = (function () {
   const C = window.GlobConfig;
-  const NYCKEL = 'vaderglob-data';
+  const FIL = 'vaderglob-fil';      // { hamtad, fil }
+  const DIREKT = 'vaderglob-data';  // { tid, grid, stader } från direkthämtning
   const SPARR = 'vaderglob-sparr';
   const VANTA = { minut: 65 * 1000, timme: 60 * 60 * 1000, dygn: 6 * 60 * 60 * 1000 };
+  const TIMME = 3600000;
 
-  // Rutnät: latituder från norr till söder, longituder från -180 österut
+  function las(nyckel) {
+    try { return JSON.parse(localStorage.getItem(nyckel) || 'null'); } catch (e) { return null; }
+  }
+  function spara(nyckel, v) {
+    try { localStorage.setItem(nyckel, JSON.stringify(v)); } catch (e) { /* fullt eller privat läge */ }
+  }
+
+  // ---------- Väderfilen ----------
+
+  // Gör om filen till det appen visar, för timmen som gäller vid tidpunkten nu.
+  // Returnerar null om filen inte täcker nu (för gammal).
+  function franFil(fil, nu) {
+    if (!fil || fil.v !== 1 || !fil.timmar || !fil.timmar.length) return null;
+    let h = -1;
+    for (let k = 0; k < fil.timmar.length; k++) if (fil.timmar[k] <= nu) h = k;
+    if (h < 0 || nu - fil.timmar[h] > TIMME) return null;
+    const nLon = fil.lons.length;
+    const rad = fil.grid.temp[h];
+    return {
+      kalla: 'fil',
+      tid: fil.timmar[h],
+      grid: { lats: fil.lats, lons: fil.lons, v: fil.lats.map((_, i) => rad.slice(i * nLon, (i + 1) * nLon)) },
+      stader: fil.stader.map((s) => ({
+        namn: s.namn, lat: s.lat, lon: s.lon,
+        t: s.temp[h], vind: s.vind[h], vindr: s.vindr[h], regn: s.regn[h]
+      }))
+    };
+  }
+
+  async function hamtaFil() {
+    const res = await fetch(C.DATA_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('Väderfilen svarade ' + res.status);
+    const fil = await res.json();
+    if (!fil || fil.v !== 1) throw new Error('Okänt format på väderfilen');
+    spara(FIL, { hamtad: Date.now(), fil });
+    return fil;
+  }
+
+  // ---------- Reserv: direkt från Open-Meteo ----------
+
   function rutnat() {
     const s = C.GRID_STEG;
     const lats = [];
@@ -19,19 +65,6 @@ window.GlobData = (function () {
     return { lats, lons };
   }
 
-  function antalPlatser() {
-    const { lats, lons } = rutnat();
-    return lats.length * lons.length + C.STADER.length;
-  }
-
-  function las(nyckel) {
-    try { return JSON.parse(localStorage.getItem(nyckel) || 'null'); } catch (e) { return null; }
-  }
-  function spara(nyckel, v) {
-    try { localStorage.setItem(nyckel, JSON.stringify(v)); } catch (e) { /* fullt eller privat läge */ }
-  }
-
-  // Fel när väderservern säger att gränsen är nådd. till = när man kan försöka igen.
   function sparrFel(till) {
     const e = new Error('för många anrop');
     e.typ = 'sparr';
@@ -70,45 +103,81 @@ window.GlobData = (function () {
     return ut;
   }
 
-  // Bara en hämtning åt gången, även om flera delar av appen ber om data samtidigt
+  async function hamtaDirekt() {
+    const sparr = las(SPARR);
+    if (sparr && sparr.till > Date.now()) throw sparrFel(sparr.till);
+    const { lats, lons } = rutnat();
+    const punkter = [];
+    for (const lat of lats) for (const lon of lons) punkter.push({ lat, lon });
+    const temp = await hamtaPunkter(punkter.concat(C.STADER));
+    const v = lats.map((_, i) => lons.map((_, j) => temp[i * lons.length + j]));
+    const stader = C.STADER.map((s, k) => Object.assign({}, s, { t: temp[punkter.length + k] }));
+    const data = { kalla: 'direkt', tid: Date.now(), grid: { lats, lons, v }, stader };
+    spara(DIREKT, data);
+    try { localStorage.removeItem(SPARR); } catch (e) { /* ignorera */ }
+    return data;
+  }
+
+  // ---------- Gemensamt ----------
+
+  // Senaste data som finns sparad, även om den är gammal
+  function sparad() {
+    const f = las(FIL);
+    const d = las(DIREKT);
+    let basta = null;
+    if (f && f.fil && f.fil.timmar) {
+      // Använd senaste timmen som inte ligger i framtiden (eller första om allt är framåt)
+      const nu = Date.now();
+      const tim = f.fil.timmar.filter((t) => t <= nu);
+      const t = tim.length ? tim[tim.length - 1] : f.fil.timmar[0];
+      basta = franFil(f.fil, t);
+    }
+    if (d && (!basta || d.tid > basta.tid)) basta = d;
+    return basta;
+  }
+
   let pagaende = null;
 
-  // Returnerar { tid, grid: {lats, lons, v}, stader: [{namn, lat, lon, t}], gammal, fel, sparr }
+  async function hamtaNytt(tvinga) {
+    const nu = Date.now();
+    const f = las(FIL);
+    const filAlder = f ? nu - f.hamtad : Infinity;
+    const filVy = f ? franFil(f.fil, nu) : null;
+
+    // Sparad fil räcker: färsk nog och täcker timmen nu
+    const maxFil = tvinga ? 60000 : C.FIL_MIN * 60000;
+    if (filVy && filAlder < maxFil) return filVy;
+
+    // Sparad direktdata räcker
+    const d = las(DIREKT);
+    const maxDirekt = tvinga ? 60000 : C.CACHE_MIN * 60000;
+    if (!filVy && d && nu - d.tid < maxDirekt) return d;
+
+    let felFil = null;
+    try {
+      const vy = franFil(await hamtaFil(), Date.now());
+      if (vy) return vy;
+      felFil = new Error('Väderfilen är för gammal');
+    } catch (e) { felFil = e; }
+
+    // Filen gick inte att hämta men den sparade täcker timmen nu: visa den (med varning),
+    // ingen anledning att belasta Open-Meteo.
+    if (filVy) throw felFil;
+    console.warn('Väderfilen kunde inte användas, frågar Open-Meteo direkt:', felFil.message);
+    return hamtaDirekt();
+  }
+
+  // Returnerar { kalla, tid, grid: {lats, lons, v}, stader: [{namn, lat, lon, t}], gammal, sparr }
   async function hamta(tvinga) {
-    const cache = las(NYCKEL);
-    const alder = cache ? Date.now() - cache.tid : Infinity;
-    // Uppdatera-knappen hämtar bara om datan är äldre än en minut
-    const maxAlder = tvinga ? 60000 : C.CACHE_MIN * 60000;
-    if (alder < maxAlder) return Object.assign(cache, { gammal: false });
-
-    const sparr = las(SPARR);
-    if (sparr && sparr.till > Date.now()) {
-      if (cache) return Object.assign(cache, { gammal: true, sparr: sparr.till });
-      throw sparrFel(sparr.till);
-    }
-
-    if (!pagaende) {
-      pagaende = (async () => {
-        const { lats, lons } = rutnat();
-        const punkter = [];
-        for (const lat of lats) for (const lon of lons) punkter.push({ lat, lon });
-        const temp = await hamtaPunkter(punkter.concat(C.STADER));
-        const v = lats.map((_, i) => lons.map((_, j) => temp[i * lons.length + j]));
-        const stader = C.STADER.map((s, k) => Object.assign({}, s, { t: temp[punkter.length + k] }));
-        const data = { tid: Date.now(), grid: { lats, lons, v }, stader };
-        spara(NYCKEL, data);
-        try { localStorage.removeItem(SPARR); } catch (e) { /* ignorera */ }
-        return data;
-      })().finally(() => { pagaende = null; });
-    }
-
+    if (!pagaende) pagaende = hamtaNytt(tvinga).finally(() => { pagaende = null; });
     try {
       return Object.assign({}, await pagaende, { gammal: false });
     } catch (e) {
-      if (cache) return Object.assign(cache, { gammal: true, fel: e.message, sparr: e.till });
+      const s = sparad();
+      if (s) return Object.assign({}, s, { gammal: true, fel: e.message, sparr: e.till });
       throw e;
     }
   }
 
-  return { hamta, rutnat, antalPlatser };
+  return { hamta, rutnat, franFil };
 })();

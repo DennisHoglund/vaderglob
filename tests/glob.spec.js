@@ -4,17 +4,14 @@ test.describe('Globen', () => {
   test('hämtar världens väder och visar kallast och varmast', {
     annotation: { type: 'testfall', description: 'TC-GLB-01' }
   }, async ({ appen: page, api }) => {
-    await expect(page.locator('#status')).toContainText('Uppdaterad');
+    await expect(page.locator('#status')).toContainText('Väder kl');
     await expect(page.locator('#status')).toContainText('Open-Meteo');
     // Med fejkdatan är det kallast i Kiruna och varmast i Alice Springs
     await expect(page.locator('#kallast-namn')).toHaveText('Kiruna');
     await expect(page.locator('#kallast-temp')).toHaveText('−26°');
     await expect(page.locator('#varmast-namn')).toHaveText('Alice Springs');
     await expect(page.locator('#varmast-temp')).toHaveText('+36°');
-    // 9 × 18 rutnätspunkter + 35 städer = 197 platser i omgångar om 100
-    expect(api.anrop).toBe(2);
-    expect(api.platser).toBe(197);
-    expect(api.platser).toBeLessThanOrEqual(600); // Open-Meteos gräns per minut
+    expect(api.filAnrop).toBe(1);
     await bild(page, 'Globen med temperatur');
   });
 
@@ -47,27 +44,28 @@ test.describe('Globen', () => {
   }, async ({ appen: page, api }) => {
     // Låtsas att två minuter har gått: datan är äldre och minutgränsen hos Open-Meteo har nollställts
     await aldraData(page, 2);
-    api.platser = 0;
     api.forskjutning = 2;
-    const fore = api.anrop;
+    const fore = api.filAnrop;
     await page.getByRole('button', { name: 'Uppdatera' }).click();
     await expect(page.locator('#varmast-temp')).toHaveText('+38°');
-    expect(api.anrop).toBeGreaterThan(fore);
+    expect(api.filAnrop).toBeGreaterThan(fore);
   });
 
   test('uppdatera direkt efter hämtning frågar inte servern igen', {
     annotation: { type: 'testfall', description: 'TC-GLB-07' }
   }, async ({ appen: page, api }) => {
-    const fore = api.anrop;
+    const fore = api.filAnrop;
     await page.getByRole('button', { name: 'Uppdatera' }).click();
-    await expect(page.locator('#status')).toContainText('Uppdaterad');
-    expect(api.anrop).toBe(fore);
+    await expect(page.locator('#status')).toContainText('Väder kl');
+    expect(api.filAnrop).toBe(fore);
+    expect(api.anrop).toBe(0);
   });
 
   test('för många anrop till väderservern ger ett tydligt meddelande', {
     annotation: { type: 'testfall', description: 'TC-GLB-08' }
   }, async ({ page, api }) => {
-    api.platser = 600; // minutgränsen är redan nådd
+    api.filNere = true;  // utan väderfilen frågar appen Open-Meteo direkt
+    api.platser = 600;   // minutgränsen är redan nådd
     await page.goto('./');
     await expect(page.locator('#status')).toContainText('för många anrop');
     await expect(page.locator('#status')).toContainText('Försök igen kl');
@@ -76,6 +74,7 @@ test.describe('Globen', () => {
   test('efter för många anrop frågar appen inte servern igen förrän spärren gått ut', {
     annotation: { type: 'testfall', description: 'TC-GLB-09' }
   }, async ({ page, api }) => {
+    api.filNere = true;
     api.platser = 600;
     api.orsak429 = 'Hourly API request limit exceeded. Please try again in the next hour.';
     await page.goto('./');
@@ -105,11 +104,12 @@ test.describe('Offline och cache', () => {
   test('färsk data återanvänds vid omstart utan nya anrop', {
     annotation: { type: 'testfall', description: 'TC-OFF-01' }
   }, async ({ appen: page, api }) => {
-    const fore = api.anrop;
+    const fore = api.filAnrop;
     await page.reload();
     await expect(page.locator('body')).toHaveAttribute('data-laddat', 'ja');
     await expect(page.locator('#varmast-namn')).toHaveText('Alice Springs');
-    expect(api.anrop).toBe(fore);
+    expect(api.filAnrop).toBe(fore);
+    expect(api.anrop).toBe(0);
   });
 
   test('utan nät visas senaste vädret med en varning', {
@@ -129,5 +129,97 @@ test.describe('Offline och cache', () => {
     api.nere = true;
     await page.goto('./');
     await expect(page.locator('#status')).toContainText('Kunde inte hämta väder');
+  });
+});
+
+test.describe('Väderfilen', () => {
+  test('appen läser väderfilen från GitHub och frågar inte Open-Meteo', {
+    annotation: { type: 'testfall', description: 'TC-DAT-01' }
+  }, async ({ appen: page, api }) => {
+    expect(api.filAnrop).toBe(1);
+    expect(api.anrop).toBe(0);
+    const timme = new Date(Math.floor(Date.now() / 3600000) * 3600000)
+      .toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' });
+    await expect(page.locator('#status')).toContainText('Väder kl ' + timme);
+  });
+
+  test('globen följer med när en ny timme börjar, utan ny hämtning', {
+    annotation: { type: 'testfall', description: 'TC-DAT-02' }
+  }, async ({ appen: page, api }) => {
+    await expect(page.locator('#varmast-temp')).toHaveText('+36°');
+    // Flytta den sparade filens timmar en timme bakåt: då är det "nästa timme" nu, som är 1° varmare
+    await page.evaluate(() => {
+      const f = JSON.parse(localStorage.getItem('vaderglob-fil'));
+      f.fil.timmar = f.fil.timmar.map((t) => t - 3600000);
+      f.hamtad = Date.now();
+      localStorage.setItem('vaderglob-fil', JSON.stringify(f));
+    });
+    const fore = api.filAnrop;
+    await page.reload();
+    await expect(page.locator('#varmast-temp')).toHaveText('+37°');
+    expect(api.filAnrop).toBe(fore);
+  });
+
+  test('saknas väderfilen frågar appen Open-Meteo direkt', {
+    annotation: { type: 'testfall', description: 'TC-DAT-03' }
+  }, async ({ page, api }) => {
+    api.filNere = true;
+    await page.goto('./');
+    await expect(page.locator('#status')).toContainText('Uppdaterad');
+    await expect(page.locator('#varmast-namn')).toHaveText('Alice Springs');
+    // 9 × 18 rutnätspunkter + 35 städer = 197 platser i omgångar om 100, under gränsen 600/minut
+    expect(api.anrop).toBe(2);
+    expect(api.platser).toBe(197);
+  });
+
+  test('är väderfilen för gammal frågar appen Open-Meteo direkt', {
+    annotation: { type: 'testfall', description: 'TC-DAT-04' }
+  }, async ({ page, api }) => {
+    api.filTimmarBakat = 12; // GitHub har inte hämtat på 12 timmar
+    await page.goto('./');
+    await expect(page.locator('#status')).toContainText('Uppdaterad');
+    expect(api.filAnrop).toBe(1);
+    expect(api.anrop).toBe(2);
+  });
+
+  test('hämtskriptet håller sig under Open-Meteos minutgräns och skriver rätt format', {
+    annotation: { type: 'testfall', description: 'TC-DAT-05' }
+  }, async () => {
+    const { hamta, PER_MINUT } = require('../scripts/hamta-vader.js');
+    const handelser = [];
+    const t0 = Math.floor(Date.now() / 3600000) * 3600 - 3600;
+    const fejkFetch = async (url) => {
+      const u = new URL(url);
+      const lats = u.searchParams.get('latitude').split(',');
+      handelser.push({ typ: 'anrop', platser: lats.length });
+      const tid = Array.from({ length: 9 }, (_, i) => t0 + i * 3600);
+      const svar = lats.map(() => ({
+        hourly: { time: tid, temperature_2m: tid.map(() => 1.23), wind_speed_10m: tid.map(() => 3.45),
+          wind_direction_10m: tid.map(() => 181.6), precipitation: tid.map(() => 0.04) }
+      }));
+      return { ok: true, status: 200, json: async () => svar, text: async () => '' };
+    };
+    const data = await hamta({ fetch: fejkFetch, vanta: async (ms) => handelser.push({ typ: 'vanta', ms }), logg: () => {} });
+
+    // Platser mellan varje paus får aldrig överstiga vår gräns (Open-Meteo tillåter 600/minut)
+    let iMinuten = 0;
+    for (const h of handelser) {
+      if (h.typ === 'vanta') { expect(h.ms).toBeGreaterThan(55000); iMinuten = 0; continue; }
+      iMinuten += h.platser;
+      expect(iMinuten).toBeLessThanOrEqual(PER_MINUT);
+    }
+    expect(handelser.filter((h) => h.typ === 'vanta').length).toBeGreaterThan(0);
+
+    // Format: 18 × 36 rutnät, 9 timmar, alla städer, avrundat
+    expect(data.v).toBe(1);
+    expect(data.lats.length * data.lons.length).toBe(648);
+    expect(data.timmar).toHaveLength(9);
+    expect(data.timmar[0]).toBe(t0 * 1000);
+    expect(data.grid.temp).toHaveLength(9);
+    expect(data.grid.temp[0]).toHaveLength(648);
+    expect(data.grid.temp[0][0]).toBe(1.2);
+    expect(data.grid.vindr[0][0]).toBe(182);
+    expect(data.stader).toHaveLength(35);
+    expect(data.stader[0]).toMatchObject({ namn: 'Stockholm', temp: expect.any(Array) });
   });
 });

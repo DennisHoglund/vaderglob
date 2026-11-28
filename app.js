@@ -53,6 +53,9 @@
     } else if (data.gammal) {
       st.textContent = 'Offline – visar väder från ' + klocka(data.tid);
       st.classList.add('varning');
+    } else if (data.kalla === 'fil') {
+      st.textContent = 'Väder kl ' + klocka(data.tid) + ' · data: Open-Meteo';
+      st.classList.remove('varning');
     } else {
       st.textContent = 'Uppdaterad ' + klocka(data.tid) + ' · data: Open-Meteo';
       st.classList.remove('varning');

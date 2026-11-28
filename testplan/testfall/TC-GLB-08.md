@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L67) – *för många anrop till väderservern ger ett tydligt meddelande* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L64) – *för många anrop till väderservern ger ett tydligt meddelande* |
 
 ## Steg
 

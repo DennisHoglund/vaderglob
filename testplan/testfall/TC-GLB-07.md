@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L58) – *uppdatera direkt efter hämtning frågar inte servern igen* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L54) – *uppdatera direkt efter hämtning frågar inte servern igen* |
 
 ## Steg
 

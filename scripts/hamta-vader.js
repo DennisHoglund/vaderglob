@@ -1,0 +1,128 @@
+// Hämtar världens väder från Open-Meteo och skriver vader.json som appen läser.
+// Körs av GitHub Actions (.github/workflows/vader.yml) var tredje timme.
+//
+// Open-Meteo räknar varje plats som ett anrop: högst 600/minut, 5 000/timme, 10 000/dygn.
+// En körning = 648 rutnätspunkter + städerna. Var tredje timme → under 6 000 per dygn.
+// Mellan omgångarna väntar skriptet så att minutgränsen aldrig nås.
+//
+// Kör lokalt: node scripts/hamta-vader.js ut/vader.json
+const fs = require('fs');
+const path = require('path');
+
+const API = 'https://api.open-meteo.com/v1/forecast';
+const STEG = 10;              // grader mellan rutnätspunkterna
+const BATCH = 100;            // platser per anrop
+const PER_MINUT = 500;        // vår egen gräns per minut (Open-Meteo tillåter 600)
+const TIMMAR_BAKAT = 1;
+const TIMMAR_FRAMAT = 8;      // räcker även om GitHub startar körningen sent
+const VARIABLER = ['temperature_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation'];
+
+function stader() {
+  // Samma städer som appen. config.js sätter window.GlobConfig.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'config.js'), 'utf8');
+  const window = {};
+  new Function('window', src)(window);
+  return window.GlobConfig.STADER;
+}
+
+function rutnat(steg) {
+  const lats = [];
+  for (let lat = 90 - steg / 2; lat > -90; lat -= steg) lats.push(lat);
+  const lons = [];
+  for (let lon = -180; lon < 180; lon += steg) lons.push(lon);
+  return { lats, lons };
+}
+
+const avrunda = (x, d) => (typeof x === 'number' ? Math.round(x * 10 ** d) / 10 ** d : null);
+
+// fetch och vanta kan bytas ut i testerna
+async function hamta({ fetch = global.fetch, vanta = (ms) => new Promise((r) => setTimeout(r, ms)), logg = console.log } = {}) {
+  const { lats, lons } = rutnat(STEG);
+  const punkter = [];
+  for (const lat of lats) for (const lon of lons) punkter.push({ lat, lon });
+  const staderna = stader();
+  const alla = punkter.concat(staderna);
+
+  const svar = [];
+  let iMinuten = 0;
+  let minutStart = Date.now();
+
+  for (let i = 0; i < alla.length; i += BATCH) {
+    const del = alla.slice(i, i + BATCH);
+    if (iMinuten + del.length > PER_MINUT) {
+      const kvar = 61000 - (Date.now() - minutStart);
+      if (kvar > 0) { logg(`Väntar ${Math.ceil(kvar / 1000)} s för Open-Meteos minutgräns…`); await vanta(kvar); }
+      iMinuten = 0;
+      minutStart = Date.now();
+    }
+    const url = API +
+      '?latitude=' + del.map((p) => p.lat.toFixed(2)).join(',') +
+      '&longitude=' + del.map((p) => p.lon.toFixed(2)).join(',') +
+      '&hourly=' + VARIABLER.join(',') +
+      '&past_hours=' + TIMMAR_BAKAT + '&forecast_hours=' + TIMMAR_FRAMAT +
+      '&wind_speed_unit=ms&timezone=GMT&timeformat=unixtime';
+
+    let res;
+    for (let forsok = 1; ; forsok++) {
+      res = await fetch(url);
+      iMinuten += del.length;
+      if (res.status !== 429 || forsok === 3) break;
+      logg('429 från Open-Meteo, väntar en minut och försöker igen…');
+      await vanta(65000);
+      iMinuten = 0;
+      minutStart = Date.now();
+    }
+    if (!res.ok) throw new Error('Open-Meteo svarade ' + res.status + ': ' + (await res.text()).slice(0, 200));
+    let json = await res.json();
+    if (!Array.isArray(json)) json = [json];
+    if (json.length !== del.length) throw new Error('Fel antal platser i svaret');
+    svar.push(...json);
+    logg(`Hämtat ${Math.min(i + BATCH, alla.length)}/${alla.length} platser`);
+  }
+
+  // Gemensam tidsaxel: ta den från första platsen och kontrollera att alla har samma
+  const tider = svar[0].hourly.time;
+  for (const s of svar) {
+    if (!s.hourly || s.hourly.time.length !== tider.length || s.hourly.time[0] !== tider[0]) {
+      throw new Error('Platserna har olika tidsaxlar');
+    }
+  }
+
+  const serie = (s, v, d) => s.hourly[v].map((x) => avrunda(x, d));
+  const grid = { temp: [], vind: [], vindr: [], regn: [] };
+  for (let h = 0; h < tider.length; h++) {
+    grid.temp.push(punkter.map((_, k) => avrunda(svar[k].hourly.temperature_2m[h], 1)));
+    grid.vind.push(punkter.map((_, k) => avrunda(svar[k].hourly.wind_speed_10m[h], 1)));
+    grid.vindr.push(punkter.map((_, k) => avrunda(svar[k].hourly.wind_direction_10m[h], 0)));
+    grid.regn.push(punkter.map((_, k) => avrunda(svar[k].hourly.precipitation[h], 1)));
+  }
+
+  return {
+    v: 1,
+    skapad: Date.now(),
+    kalla: 'Open-Meteo (CC BY 4.0)',
+    steg: STEG,
+    timmar: tider.map((t) => t * 1000),
+    lats, lons,
+    grid,
+    stader: staderna.map((st, k) => {
+      const s = svar[punkter.length + k];
+      return {
+        namn: st.namn, lat: st.lat, lon: st.lon,
+        temp: serie(s, 'temperature_2m', 1), vind: serie(s, 'wind_speed_10m', 1),
+        vindr: serie(s, 'wind_direction_10m', 0), regn: serie(s, 'precipitation', 1)
+      };
+    })
+  };
+}
+
+module.exports = { hamta, rutnat, STEG, PER_MINUT };
+
+if (require.main === module) {
+  const ut = process.argv[2] || 'ut/vader.json';
+  hamta().then((data) => {
+    fs.mkdirSync(path.dirname(ut), { recursive: true });
+    fs.writeFileSync(ut, JSON.stringify(data));
+    console.log(`Skrev ${ut}: ${data.lats.length * data.lons.length} punkter, ${data.stader.length} städer, ${data.timmar.length} timmar, ${Math.round(fs.statSync(ut).size / 1024)} kB`);
+  }).catch((e) => { console.error('Misslyckades: ' + e.message); process.exit(1); });
+}

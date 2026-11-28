@@ -1,10 +1,14 @@
 // Inställningar för Väderglob
 window.GlobConfig = {
+  // Väderfil som GitHub Actions uppdaterar var tredje timme (grenen data). Används i första hand.
+  DATA_URL: 'https://raw.githubusercontent.com/DennisHoglund/vaderglob/data/vader.json',
+  FIL_MIN: 15,            // hämta filen igen om den hämtades för mer än så här många minuter sedan
+  // Reserv: fråga Open-Meteo direkt om filen saknas eller är för gammal
   API: 'https://api.open-meteo.com/v1/forecast',
-  GRID_STEG: 20,          // grader mellan mätpunkterna: 9 × 18 = 162 punkter + 35 städer = 197 platser per hämtning
+  GRID_STEG: 20,          // reserv: 9 × 18 = 162 punkter + 35 städer = 197 platser per direkthämtning
   BATCH: 100,             // antal koordinater per anrop till Open-Meteo
-  CACHE_MIN: 60,          // så länge hämtad data räknas som färsk (Open-Meteo uppdaterar ungefär en gång i timmen)
-  UPPDATERA_MIN: 60,      // automatisk uppdatering medan appen är öppen
+  CACHE_MIN: 60,          // så länge direkthämtad data räknas som färsk
+  UPPDATERA_MIN: 5,       // titta efter ny timme/ny fil medan appen är öppen (kostar inga Open-Meteo-anrop)
   START_VY: { lat: 25, lng: 55, altitude: 2.3 },
 
   // Namngivna platser som visas som etiketter och i kallast/varmast

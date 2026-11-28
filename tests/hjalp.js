@@ -30,9 +30,10 @@ async function bild(page, namn) {
 // Gör sparad väderdata äldre, som om tid har gått sedan senaste hämtningen
 async function aldraData(page, minuter) {
   await page.evaluate((ms) => {
-    const d = JSON.parse(localStorage.getItem('vaderglob-data'));
-    d.tid -= ms;
-    localStorage.setItem('vaderglob-data', JSON.stringify(d));
+    const d = JSON.parse(localStorage.getItem('vaderglob-data') || 'null');
+    if (d) { d.tid -= ms; localStorage.setItem('vaderglob-data', JSON.stringify(d)); }
+    const f = JSON.parse(localStorage.getItem('vaderglob-fil') || 'null');
+    if (f) { f.hamtad -= ms; localStorage.setItem('vaderglob-fil', JSON.stringify(f)); }
   }, minuter * 60000);
 }
 

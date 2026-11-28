@@ -16,14 +16,61 @@ function fejkTemp(lat, lon, forskjutning) {
   return Math.round((35 - 0.7 * Math.abs(lat + 20) + australien + forskjutning) * 10) / 10;
 }
 
+// Fejkad vader.json i samma format som scripts/hamta-vader.js skriver.
+// Timmarna går från förra hela timmen och 8 timmar framåt. Varje timme blir 1° varmare,
+// så timmen som gäller nu har exakt fejkTemp.
+const STADER = (() => {
+  const window = {};
+  new Function('window', fs.readFileSync(path.join(__dirname, '..', 'config.js'), 'utf8'))(window);
+  return window.GlobConfig.STADER;
+})();
+
+function fejkFil(forskjutning, timmarBakat) {
+  const steg = 10;
+  const lats = [], lons = [];
+  for (let lat = 90 - steg / 2; lat > -90; lat -= steg) lats.push(lat);
+  for (let lon = -180; lon < 180; lon += steg) lons.push(lon);
+  const nuTimme = Math.floor(Date.now() / 3600000) * 3600000 - timmarBakat * 3600000;
+  const timmar = [];
+  for (let k = -1; k <= 8; k++) timmar.push(nuTimme + k * 3600000);
+  const punkter = [];
+  for (const lat of lats) for (const lon of lons) punkter.push({ lat, lon });
+  const t = (p, k) => Math.round((fejkTemp(p.lat, p.lon, forskjutning) + k) * 10) / 10;
+  const grid = { temp: [], vind: [], vindr: [], regn: [] };
+  timmar.forEach((_, i) => {
+    const k = i - 1;
+    grid.temp.push(punkter.map((p) => t(p, k)));
+    grid.vind.push(punkter.map(() => 4));
+    grid.vindr.push(punkter.map(() => 270));
+    grid.regn.push(punkter.map(() => 0));
+  });
+  return {
+    v: 1, skapad: Date.now(), kalla: 'Open-Meteo (CC BY 4.0)', steg, timmar, lats, lons, grid,
+    stader: STADER.map((s) => ({
+      namn: s.namn, lat: s.lat, lon: s.lon,
+      temp: timmar.map((_, i) => t(s, i - 1)), vind: timmar.map(() => 4),
+      vindr: timmar.map(() => 270), regn: timmar.map(() => 0)
+    }))
+  };
+}
+
 async function mocka(page) {
   const api = {
     anrop: 0,          // antal anrop till Open-Meteo
     nere: false,       // true = API:t svarar med fel
     forskjutning: 0,   // ändra för att se att ny data visas
     platser: 0,        // antal platser som efterfrågats (Open-Meteo räknar varje plats som ett anrop)
-    orsak429: 'Minutely API request limit exceeded. Please try again in one minute.'
+    orsak429: 'Minutely API request limit exceeded. Please try again in one minute.',
+    filAnrop: 0,       // antal hämtningar av vader.json
+    filNere: false,    // true = väderfilen går inte att hämta
+    filTimmarBakat: 0  // flytta filens timmar bakåt, t.ex. 12 = filen är för gammal
   };
+
+  await page.route('https://raw.githubusercontent.com/**', async (route) => {
+    api.filAnrop++;
+    if (api.filNere || api.nere) return route.fulfill({ status: 404, body: '404: Not Found' });
+    await route.fulfill({ json: fejkFil(api.forskjutning, api.filTimmarBakat) });
+  });
   const GRANS_PER_MINUT = 600;
 
   await page.route('https://api.open-meteo.com/**', async (route) => {
@@ -58,4 +105,4 @@ async function mocka(page) {
   return api;
 }
 
-module.exports = { mocka, fejkTemp };
+module.exports = { mocka, fejkTemp, fejkFil };

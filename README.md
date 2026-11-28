@@ -16,12 +16,17 @@ Lokalt: `npx http-server . -p 4173` och öppna http://127.0.0.1:4173/
 |---|---|
 | `index.html`, `styles.css` | Sidan och färgprofilen Rymd (ljust/mörkt) |
 | `config.js` | Inställningar och städer |
-| `data.js` | Hämtar temperatur från Open-Meteo och sparar senaste datan |
+| `data.js` | Läser väderfilen (reserv: Open-Meteo direkt) och sparar senaste datan |
+| `scripts/hamta-vader.js` | Hämtar världens väder till `vader.json` (körs av GitHub var tredje timme) |
 | `farg.js` | Färgskala och kartbild till globen |
 | `glob.js` | 3D-globen (globe.gl) |
 | `app.js` | Startar appen, tema, uppdatering |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA |
 | `tests/`, `testplan/` | Playwright-tester och testplan |
+
+## Väderdata
+GitHub Actions (**Väderdata**) hämtar vädret var tredje timme och lägger `vader.json` på grenen `data`.
+Kör manuellt: Actions → Väderdata → Run workflow. Lokalt: `node scripts/hamta-vader.js ut/vader.json`.
 
 ## Tester
 ```

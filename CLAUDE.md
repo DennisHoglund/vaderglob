@@ -14,7 +14,10 @@ Läs `SPEC.md` för hela specifikationen. Det här är reglerna som gäller vid 
 ## Får aldrig brytas
 - Inga hemligheter i koden. Open-Meteo kräver ingen nyckel.
 - Håll nere antalet anrop till Open-Meteo. Varje plats räknas som ett anrop: högst **600 per minut**, 5 000 per timme, 10 000 per dag.
-  En hämtning är i dag 197 platser. Vid 429 sparas en spärr – appen får inte fråga servern igen under spärren. Ändra inte `CACHE_MIN`, `GRID_STEG` eller antalet städer utan att räkna på det.
+  - Väderfilen (`scripts/hamta-vader.js`, var tredje timme): 683 platser per körning ≈ 5 500 per dygn, högst 500 per minut.
+  - Appens reserv (direkt): 197 platser. Vid 429 sparas en spärr – appen får inte fråga servern igen under spärren.
+  - Ändra inte schemat, `STEG`, `GRID_STEG`, `CACHE_MIN` eller antalet städer utan att räkna på det.
+- Grenen `data` skrivs bara av arbetsflödet Väderdata. Ändra formatet i `vader.json` bara tillsammans med `data.js` och höj `v`.
 - Appen ska fungera utan WebGL (siffrorna visas ändå) och utan nät (senaste datan).
 
 ## Vid varje ändring
@@ -35,6 +38,7 @@ Läs `SPEC.md` för hela specifikationen. Det här är reglerna som gäller vid 
 
 ## Kod
 - Moduler som IIFE på `window` (`GlobConfig`, `GlobFarg`, `GlobData`, `GlobVy`).
+- `scripts/` är Node-skript för GitHub Actions (CommonJS), inte en del av appen.
 - `localStorage` alltid i try/catch. Nycklar börjar med `vaderglob-`.
 - Escapa all text som hamnar i HTML (`esc()`).
 

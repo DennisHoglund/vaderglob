@@ -8,7 +8,7 @@
 | **Prioritet** | Låg |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L95) – *tryck på varmast-kortet flyger till platsen* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L94) – *tryck på varmast-kortet flyger till platsen* |
 
 ## Steg
 

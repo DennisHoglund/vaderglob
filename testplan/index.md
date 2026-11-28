@@ -5,9 +5,9 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 14 |
-| **Automatiserade** | 12 (körs på iPhone/WebKit och Android/Chromium) |
-| **Manuella** | 2 (kräver riktig iPhone) |
+| **Testfall** | 20 |
+| **Automatiserade** | 17 (körs på iPhone/WebKit och Android/Chromium) |
+| **Manuella** | 3 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
 
@@ -41,3 +41,14 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | ID | Testfall | Prio | Typ |
 |---|---|---|---|
 | [TC-TEM-01](testfall/TC-TEM-01.md) | [Temaknappen växlar och sparas](testfall/TC-TEM-01.md) | Låg | 🤖 |
+
+## Väderfilen
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-DAT-01](testfall/TC-DAT-01.md) | [Appen läser väderfilen och frågar inte Open-Meteo](testfall/TC-DAT-01.md) | Hög | 🤖 |
+| [TC-DAT-02](testfall/TC-DAT-02.md) | [Globen följer med när en ny timme börjar](testfall/TC-DAT-02.md) | Medel | 🤖 |
+| [TC-DAT-03](testfall/TC-DAT-03.md) | [Saknas väderfilen frågas Open-Meteo direkt](testfall/TC-DAT-03.md) | Hög | 🤖 |
+| [TC-DAT-04](testfall/TC-DAT-04.md) | [För gammal väderfil ger direkthämtning](testfall/TC-DAT-04.md) | Medel | 🤖 |
+| [TC-DAT-05](testfall/TC-DAT-05.md) | [Hämtskriptet håller sig under minutgränsen](testfall/TC-DAT-05.md) | Hög | 🤖 |
+| [TC-DAT-06](testfall/TC-DAT-06.md) | [GitHub hämtar väderdata var tredje timme](testfall/TC-DAT-06.md) | Hög | 🖐️ |

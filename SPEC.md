@@ -7,7 +7,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 ## 2. Stack
 - Ren HTML/CSS/JS utan byggsteg, moduler som IIFE på `window`.
 - [globe.gl](https://globe.gl) 2.46.2 (three.js/WebGL) och topojson-client 3.1.0 från jsdelivr, landkonturer från world-atlas 2.0.2.
-- Väderdata från [Open-Meteo](https://open-meteo.com) (gratis, ingen nyckel).
+- Väderdata från [Open-Meteo](https://open-meteo.com) (gratis, ingen nyckel), hämtad av GitHub Actions till `vader.json` på grenen `data`.
 - PWA på GitHub Pages via Actions. Ingen backend, ingen inloggning.
 
 ## 3. Design
@@ -19,8 +19,9 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 ## 4. Funktioner
 ### 4.1 Globen (steg 1 – klar)
 - 3D-glob som snurrar långsamt av sig själv och slutar när man rör den. Dra för att snurra, nyp för att zooma.
-- Temperaturen hämtas för ett rutnät var 20:e grad (9 × 18 = 162 punkter) plus 35 namngivna städer = 197 platser, i anrop om 100 koordinater.
-- Open-Meteos gratisnivå räknar **varje plats som ett anrop**: högst 600 per minut, 5 000 per timme och 10 000 per dag. Därför 20° rutnät, bara en hämtning åt gången och uppdatera-knappen hämtar bara om datan är äldre än en minut.
+- Vädret kommer från väderfilen (se 4.2): rutnät var 10:e grad (18 × 36 = 648 punkter) plus 35 städer.
+- Reserv om filen saknas eller är för gammal: appen frågar Open-Meteo direkt med rutnät var 20:e grad (9 × 18 = 162 punkter) + 35 städer = 197 platser, i anrop om 100 koordinater.
+- Open-Meteos gratisnivå räknar **varje plats som ett anrop**: högst 600 per minut, 5 000 per timme och 10 000 per dag (per IP). Därför bara en hämtning åt gången och uppdatera-knappen hämtar bara om datan är äldre än en minut.
 - Svarar servern 429 sparas en spärr (`vaderglob-sparr`) efter vilken gräns som nåddes: minut → 65 s, timme → 1 h, dygn → 6 h. Under spärren frågar appen inte servern, utan visar senaste datan och ”Nytt försök kl HH:MM”.
 - Ny version av appen (service worker) laddar inte om sidan mitt i en hämtning och inte vid första installationen – annars blir det två hämtningar direkt efter varandra.
 - Rutnätet interpoleras bilinjärt till en kartbild (1024 × 512) som läggs på globen.
@@ -29,15 +30,24 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Statusrad med tid för senaste hämtning.
 - Saknas WebGL visas ett meddelande och siffrorna fungerar ändå.
 
-### 4.2 Tryck på plats (steg 2 – kvar)
+### 4.2 Väderfilen från GitHub (steg 2 – klar)
+- `.github/workflows/vader.yml` kör `scripts/hamta-vader.js` var tredje timme (`7 */3 * * *`), manuellt och vid ändring av skriptet eller `config.js`.
+- Skriptet hämtar 648 rutnätspunkter + 35 städer = 683 platser, **timvis från förra timmen och 8 timmar framåt**: temperatur, vind (m/s), vindriktning och nederbörd.
+  Det pausar så att högst 500 platser frågas per minut och försöker igen vid 429. 8 körningar × 683 ≈ 5 500 anrop per dygn (gräns 10 000).
+- Filen pushas med `--force` till grenen `data` (bara senaste filen, ingen historik) och läses från `https://raw.githubusercontent.com/DennisHoglund/vaderglob/data/vader.json`.
+- Appen väljer själv timmen som gäller nu, så globen byter timme utan nya hämtningar. Filen hämtas igen om den är äldre än 15 minuter (gratis, ingen gräns).
+- Filen räknas som för gammal om den inte har någon timme inom den senaste timmen. Då används reserven.
+- Format (`v: 1`): `skapad`, `steg`, `timmar` (ms), `lats`, `lons`, `grid.{temp,vind,vindr,regn}[timme][lat*nLon+lon]`, `stader[{namn,lat,lon,temp[],vind[],vindr[],regn[]}]`.
+
+### 4.3 Tryck på plats (steg 3 – kvar)
 Tryck var som helst på globen → ark med temperatur, känns som, vind, nederbörd, luftfuktighet och kommande timmar.
 
-### 4.3 Vind och nederbörd (steg 3 – kvar)
-Flikarna Vind och Nederbörd byter vad globen färgas efter. Nu inaktiva.
+### 4.4 Vind och nederbörd (steg 4 – kvar)
+Flikarna Vind och Nederbörd byter vad globen färgas efter. Datan finns redan i väderfilen. Nu inaktiva.
 
 ## 5. Lagring och offline
-- Senaste hämtningen sparas i `localStorage` (`vaderglob-data`). Färsk i 60 minuter, annars hämtas nytt.
-- Automatisk uppdatering var 60:e minut och när appen visas igen.
+- Väderfilen sparas i `localStorage` (`vaderglob-fil`), direkthämtad reservdata i `vaderglob-data` (färsk i 60 minuter).
+- Appen tittar efter ny timme/ny fil var 5:e minut och när den visas igen.
 - Utan nät visas senaste datan med texten ”Offline – visar väder från HH:MM”.
 - Service worker: appfiler nätet först, CDN och typsnitt cache först, Open-Meteo direkt till nätet.
 - Globen pausas när appen inte syns (batteri). Pixelförhållandet begränsas till 2.
@@ -45,6 +55,8 @@ Flikarna Vind och Nederbörd byter vad globen färgas efter. Nu inaktiva.
 ## 6. Tester
 - Playwright på iPhone 14 (WebKit) och Pixel 7 (Chromium), sv-SE, Europe/Stockholm. All extern trafik mockas i `tests/mock.js`.
 - Fejkvädret ger kallast i Kiruna (−26°) och varmast i Alice Springs (+36°). Mocken svarar 429 över 600 platser per minut, precis som Open-Meteo.
+- Mocken skapar en fejkad `vader.json` där varje timme är 1° varmare, så att timbytet kan testas.
+- Hämtskriptet testas utan nät med fejkad `fetch` och `vanta` (TC-DAT-05).
 - I testerna sätts `window.VADERGLOB_TEST.pausaGlob` så att globen är pausad: WebGL ritas i mjukvara i CI och tar annars hela processorn. `bild()` låter globen rita en stund före skärmdumpen.
 - Testplan i `testplan/`, rapport på https://dennishoglund.github.io/vaderglob/rapport/
 
@@ -53,7 +65,9 @@ Flikarna Vind och Nederbörd byter vad globen färgas efter. Nu inaktiva.
 - 20° rutnät (197 platser per hämtning). 10° (683 platser) gick över gränsen 600 per minut. 15° (323) räckte inte heller när sidan laddades om av en ny service worker mitt i hämtningen.
 - Mocken i testerna har samma gräns som Open-Meteo (600 platser per minut) så att det inte händer igen.
 
+- Väderfilen via GitHub Actions (steg 2): telefonen frågar aldrig Open-Meteo i normalfallet, så gränsen per IP (som delas på mobilnätet) spelar ingen roll, och rutnätet kan vara tätare.
+
 ## 8. Kvar att göra
-- Steg 2: tryck på plats.
-- Steg 3: vind och nederbörd.
+- Steg 3: tryck på plats.
+- Steg 4: vind och nederbörd.
 - Idéer: dag/natt-skuggning, tätare rutnät när man zoomar in.
