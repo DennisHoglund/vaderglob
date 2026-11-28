@@ -49,7 +49,7 @@ window.GlobVy = (function () {
           }
           e.className = 'etikett';
           e.innerHTML = '<span class="prick"></span><span class="namn">' + esc(d.namn) + '</span>' +
-            '<span class="temp" style="color:' + d.farg + '">' + esc(d.text) + '</span>';
+            '<span class="temp"' + (d.farg ? ' style="color:' + d.farg + '"' : '') + '>' + esc(d.text) + '</span>';
           return e;
         })
         .onGlobeClick((p) => klick(p))
@@ -99,9 +99,10 @@ window.GlobVy = (function () {
     glob.htmlElementsData(nal ? etiketter.concat([{ nal: true, lat: nal.lat, lon: nal.lon }]) : etiketter);
   }
 
-  function visa(data, nyaEtiketter) {
+  function visa(data, nyaEtiketter, lager) {
     if (!glob) return;
-    glob.globeImageUrl(window.GlobFarg.textur(data.grid, 1024));
+    const grid = (data.lager && data.lager[lager]) || data.grid;
+    glob.globeImageUrl(window.GlobFarg.textur(grid, 1024, data.lager && data.lager[lager] ? lager : 'temp'));
     etiketter = nyaEtiketter;
     ritaElement();
   }

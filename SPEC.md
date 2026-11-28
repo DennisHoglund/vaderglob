@@ -14,7 +14,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Färgprofil **Rymd**: mörk rymdbakgrund (`#05070d`), ljust läge för dagsljus. Typsnitt Space Grotesk + JetBrains Mono för siffror.
 - Temaknapp Auto/Ljust/Mörkt. Alla färger via CSS-variabler i `styles.css`.
 - Ikon: glob med färgskala blått → gult → rött på mörk bakgrund.
-- Färgskala (`farg.js`): −40° lila, −30° blå, −10° ljusblå, 0° isblå, +10° gul, +25° orange, +40° röd, +48° mörkröd.
+- Temperaturskala (`farg.js`): −40° lila, −30° blå, −10° ljusblå, 0° isblå, +10° gul, +25° orange, +40° röd, +48° mörkröd.
 
 ## 4. Funktioner
 ### 4.1 Globen (steg 1 – klar)
@@ -47,8 +47,15 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Under spärr (429) frågas inte servern. Utan nät eller under spärr står det ”Från väderfilen – …”.
 - Testbart utan WebGL: `GlobPlats.oppna(lat, lon)`. `body[data-plats-klar]` sätts när hämtningen är klar.
 
-### 4.4 Vind och nederbörd (steg 4 – kvar)
-Flikarna Vind och Nederbörd byter vad globen färgas efter. Datan finns redan i väderfilen. Nu inaktiva.
+### 4.4 Vind och nederbörd (steg 4 – klar)
+- Flikarna Temperatur / Vind / Nederbörd byter vad globen färgas efter. Valt lager sparas (`vaderglob-lager`).
+- Datan kommer ur väderfilen (`grid.vind`, `grid.regn`) – inga extra anrop. Direkthämtad reserv har bara temperatur: då är Vind och Nederbörd inaktiva.
+- Färgskalor i `farg.js` (`SKALOR`):
+  - Vind (m/s): 0 mörkt blågrått, 3 blått, 6 turkos, 10 gult, 15 orange, 20 rött, 28 lila.
+  - Nederbörd (mm senaste timmen): 0 neutralt grått, 0,1 ljusblått, 0,5 blått, 2 mörkblått, 5 lila, 10 rosa. Skalan under globen visas med jämnt fördelade stopp.
+- Skalan under globen byggs från färgskalan (`GlobFarg.legend`).
+- Rutorna: Vind → Lugnast/Blåsigast just nu. Nederbörd → antal städer med nederbörd (≥ 0,1 mm) och Mest nederbörd. Tryck öppnar arket för platsen.
+- Etiketter på globen: Stockholm + ytterligheterna för valt lager.
 
 ## 5. Lagring och offline
 - Väderfilen sparas i `localStorage` (`vaderglob-fil`), direkthämtad reservdata i `vaderglob-data` (färsk i 60 minuter).
@@ -73,5 +80,4 @@ Flikarna Vind och Nederbörd byter vad globen färgas efter. Datan finns redan i
 - Väderfilen via GitHub Actions (steg 2): telefonen frågar aldrig Open-Meteo i normalfallet, så gränsen per IP (som delas på mobilnätet) spelar ingen roll, och rutnätet kan vara tätare.
 
 ## 8. Kvar att göra
-- Steg 4: vind och nederbörd.
 - Idéer: dag/natt-skuggning, tätare rutnät när man zoomar in.

@@ -117,15 +117,11 @@ h1 { margin: 4px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
 .lager button:disabled { opacity: 0.55; }
 
 .skala { display: flex; flex-direction: column; gap: 6px; }
-.skalaband {
-  height: 10px; border-radius: 5px;
-  background: linear-gradient(90deg,
-    rgb(74,32,140) 0%, rgb(30,59,184) 11.4%, rgb(79,163,232) 34.1%, rgb(180,225,240) 45.5%,
-    rgb(247,211,92) 56.8%, rgb(242,155,56) 73.9%, rgb(224,72,47) 90.9%, rgb(140,20,30) 100%);
-}
+.skalaband { height: 10px; border-radius: 5px; background: var(--kant); }
 .skalatext { position: relative; height: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text2); }
 .skalatext span { position: absolute; top: 0; transform: translateX(-50%); }
 .skalatext span:first-child { transform: none; }
+.skalaenhet { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text2); text-align: right; }
 
 .kort2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .kort {
@@ -136,6 +132,7 @@ h1 { margin: 4px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
 .stor { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 500; }
 .stor.kall { color: var(--kall); }
 .stor.varm { color: var(--varm); }
+.stor.neutral { color: var(--text); }
 .plats { font-size: 13px; }
 
 .status { margin: 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text2); }

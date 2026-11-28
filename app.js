@@ -16,35 +16,87 @@
   }
 
   // ---------- Visning ----------
-  function grader(t) {
-    if (t == null) return '–';
-    const r = Math.round(t);
-    return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + '°';
-  }
   function klocka(ms) {
     return new Date(ms).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
   }
 
+  // ---------- Lager (Temperatur / Vind / Nederbörd) ----------
+  const F = window.GlobFarg;
+  const LAGER = ['temp', 'vind', 'regn'];
+  const FALT = { temp: 't', vind: 'vind', regn: 'regn' };
+  const ENHET = { temp: 'Temperatur i °C', vind: 'Vind i m/s', regn: 'Nederbörd i mm per timme' };
+  let lager = (() => { try { const l = localStorage.getItem('vaderglob-lager'); return LAGER.includes(l) ? l : 'temp'; } catch (e) { return 'temp'; } })();
+  let senasteData = null;
+
+  function oppnaStad(s) {
+    return () => { window.GlobVy.flygTill(s.lat, s.lon, true); window.GlobPlats.oppna(s.lat, s.lon); };
+  }
+
+  function sattKort(id, rubrik, varde, namn, klass, stad) {
+    $('#' + id + '-rubrik').textContent = rubrik;
+    const v = $('#' + id + '-temp');
+    v.textContent = varde;
+    v.className = 'stor ' + klass;
+    $('#' + id + '-namn').textContent = namn;
+    $('#' + id).onclick = stad ? oppnaStad(stad) : null;
+  }
+
+  function ritaLegend(l) {
+    const lg = F.legend(l);
+    $('#skalaband').style.background = lg.gradient;
+    const txt = $('#skalatext');
+    txt.innerHTML = '';
+    for (const e of lg.etiketter) {
+      const s = document.createElement('span');
+      s.textContent = e.text;
+      s.style.left = e.pos + '%';
+      s.style.transform = e.pos < 3 ? 'none' : e.pos > 97 ? 'translateX(-100%)' : 'translateX(-50%)';
+      txt.append(s);
+    }
+    $('.skala').setAttribute('aria-label', 'Färgskala: ' + ENHET[l]);
+  }
+
+  function ritaFlikar(data) {
+    for (const b of document.querySelectorAll('.lager button')) {
+      const finns = !!(data.lager && data.lager[b.dataset.lager]);
+      b.disabled = !finns;
+      b.title = finns ? '' : 'Kräver väderfilen – försök igen om en stund';
+      const vald = b.dataset.lager === lager;
+      b.classList.toggle('vald', vald);
+      b.setAttribute('aria-selected', String(vald));
+    }
+  }
+
   function visa(data) {
-    const med = data.stader.filter((s) => s.t != null);
-    const kall = med.reduce((a, b) => (b.t < a.t ? b : a), med[0]);
-    const varm = med.reduce((a, b) => (b.t > a.t ? b : a), med[0]);
+    senasteData = data;
+    // Saknas lagret (direkthämtning har bara temperatur) visas temperatur
+    const l = data.lager && data.lager[lager] ? lager : 'temp';
+    const falt = FALT[l];
+    const med = data.stader.filter((s) => s[falt] != null);
+    const min = med.reduce((a, b) => (b[falt] < a[falt] ? b : a), med[0]);
+    const max = med.reduce((a, b) => (b[falt] > a[falt] ? b : a), med[0]);
     const sthlm = data.stader.find((s) => s.namn === 'Stockholm');
 
-    if (kall) {
-      $('#kallast-temp').textContent = grader(kall.t);
-      $('#kallast-namn').textContent = kall.namn;
-      $('#kallast').onclick = () => { window.GlobVy.flygTill(kall.lat, kall.lon, true); window.GlobPlats.oppna(kall.lat, kall.lon); };
-    }
-    if (varm) {
-      $('#varmast-temp').textContent = grader(varm.t);
-      $('#varmast-namn').textContent = varm.namn;
-      $('#varmast').onclick = () => { window.GlobVy.flygTill(varm.lat, varm.lon, true); window.GlobPlats.oppna(varm.lat, varm.lon); };
+    if (min && max) {
+      if (l === 'temp') {
+        sattKort('kallast', 'Kallast just nu', F.format(min.t, l), min.namn, 'kall', min);
+        sattKort('varmast', 'Varmast just nu', F.format(max.t, l), max.namn, 'varm', max);
+      } else if (l === 'vind') {
+        sattKort('kallast', 'Lugnast just nu', F.format(min.vind, l), min.namn, 'neutral', min);
+        sattKort('varmast', 'Blåsigast just nu', F.format(max.vind, l), max.namn, 'neutral', max);
+      } else {
+        const regnar = med.filter((s) => s.regn >= 0.1).length;
+        sattKort('kallast', 'Nederbörd just nu', regnar + ' av ' + med.length, 'städer', 'neutral', null);
+        sattKort('varmast', 'Mest nederbörd', F.format(max.regn, l), max.regn >= 0.1 ? max.namn : 'Uppehåll överallt', 'neutral', max.regn >= 0.1 ? max : null);
+      }
     }
 
     const valda = [];
-    for (const s of [sthlm, kall, varm]) if (s && !valda.includes(s)) valda.push(s);
-    window.GlobVy.visa(data, valda.map((s) => ({ ...s, text: grader(s.t), farg: window.GlobFarg.css(s.t) })));
+    const extra = l === 'regn' ? [max] : [min, max];
+    for (const s of [sthlm].concat(extra)) if (s && !valda.includes(s)) valda.push(s);
+    window.GlobVy.visa(data, valda.map((s) => ({ ...s, text: F.format(s[falt], l), farg: l === 'temp' ? F.css(s[falt], l) : null })), l);
+    ritaLegend(l);
+    ritaFlikar(data);
 
     const st = $('#status');
     if (data.gammal && data.sparr) {
@@ -91,6 +143,14 @@
     sattTema(TEMAN[(nu + 1) % TEMAN.length]);
   });
   $('#uppdatera').addEventListener('click', () => uppdatera(true));
+  for (const b of document.querySelectorAll('.lager button')) {
+    b.addEventListener('click', () => {
+      if (b.disabled || b.dataset.lager === lager) return;
+      lager = b.dataset.lager;
+      try { localStorage.setItem('vaderglob-lager', lager); } catch (e) { /* ignorera */ }
+      if (senasteData) visa(senasteData);
+    });
+  }
 
   window.GlobVy.init($('#glob'));
   window.GlobPlats.init();

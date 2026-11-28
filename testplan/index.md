@@ -5,8 +5,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 27 |
-| **Automatiserade** | 23 (körs på iPhone/WebKit och Android/Chromium) |
+| **Testfall** | 32 |
+| **Automatiserade** | 28 (körs på iPhone/WebKit och Android/Chromium) |
 | **Manuella** | 4 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -64,3 +64,13 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-PLT-05](testfall/TC-PLT-05.md) | [Plats långt från städer visas med koordinater](testfall/TC-PLT-05.md) | Låg | 🤖 |
 | [TC-PLT-06](testfall/TC-PLT-06.md) | [Stäng-knappen stänger arket](testfall/TC-PLT-06.md) | Medel | 🤖 |
 | [TC-PLT-07](testfall/TC-PLT-07.md) | [Tryck var som helst på globen](testfall/TC-PLT-07.md) | Hög | 🖐️ |
+
+## Lager
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-LAG-01](testfall/TC-LAG-01.md) | [Vind-fliken visar lugnast och blåsigast](testfall/TC-LAG-01.md) | Hög | 🤖 |
+| [TC-LAG-02](testfall/TC-LAG-02.md) | [Nederbörd-fliken visar var det regnar mest](testfall/TC-LAG-02.md) | Hög | 🤖 |
+| [TC-LAG-03](testfall/TC-LAG-03.md) | [Valt lager finns kvar efter omstart](testfall/TC-LAG-03.md) | Låg | 🤖 |
+| [TC-LAG-04](testfall/TC-LAG-04.md) | [Utan väderfilen går bara temperatur att välja](testfall/TC-LAG-04.md) | Medel | 🤖 |
+| [TC-LAG-05](testfall/TC-LAG-05.md) | [Färgskalorna för vind och nederbörd](testfall/TC-LAG-05.md) | Medel | 🤖 |

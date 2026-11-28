@@ -36,24 +36,24 @@
     <div id="glob" class="glob" aria-label="Jordglob färgad efter aktuell temperatur" role="img"></div>
 
     <div class="lager" role="tablist" aria-label="Lager">
-      <button role="tab" aria-selected="true" type="button" class="vald">Temperatur</button>
-      <button role="tab" aria-selected="false" type="button" disabled title="Kommer snart">Vind</button>
-      <button role="tab" aria-selected="false" type="button" disabled title="Kommer snart">Nederbörd</button>
+      <button role="tab" aria-selected="true" type="button" class="vald" data-lager="temp">Temperatur</button>
+      <button role="tab" aria-selected="false" type="button" data-lager="vind">Vind</button>
+      <button role="tab" aria-selected="false" type="button" data-lager="regn">Nederbörd</button>
     </div>
 
-    <div class="skala" aria-label="Färgskala från −40 till +48 grader">
-      <div class="skalaband"></div>
-      <div class="skalatext"><span style="left:0%">−40°</span><span style="left:22.7%">−20°</span><span style="left:45.5%">0°</span><span style="left:68.2%">+20°</span><span style="left:90.9%">+40°</span></div>
+    <div class="skala" aria-label="Färgskala">
+      <div id="skalaband" class="skalaband"></div>
+      <div id="skalatext" class="skalatext"></div>
     </div>
 
     <div class="kort2">
       <button id="kallast" class="kort" type="button">
-        <span class="liten">Kallast just nu</span>
+        <span id="kallast-rubrik" class="liten">Kallast just nu</span>
         <span id="kallast-temp" class="stor kall">–</span>
         <span id="kallast-namn" class="plats">&nbsp;</span>
       </button>
       <button id="varmast" class="kort" type="button">
-        <span class="liten">Varmast just nu</span>
+        <span id="varmast-rubrik" class="liten">Varmast just nu</span>
         <span id="varmast-temp" class="stor varm">–</span>
         <span id="varmast-namn" class="plats">&nbsp;</span>
       </button>

@@ -33,11 +33,16 @@ window.GlobData = (function () {
     for (let k = 0; k < fil.timmar.length; k++) if (fil.timmar[k] <= nu) h = k;
     if (h < 0 || nu - fil.timmar[h] > TIMME) return null;
     const nLon = fil.lons.length;
-    const rad = fil.grid.temp[h];
+    const rutnat = (falt) => {
+      const rad = fil.grid[falt][h];
+      return { lats: fil.lats, lons: fil.lons, v: fil.lats.map((_, i) => rad.slice(i * nLon, (i + 1) * nLon)) };
+    };
+    const temp = rutnat('temp');
     return {
       kalla: 'fil',
       tid: fil.timmar[h],
-      grid: { lats: fil.lats, lons: fil.lons, v: fil.lats.map((_, i) => rad.slice(i * nLon, (i + 1) * nLon)) },
+      grid: temp,
+      lager: { temp, vind: rutnat('vind'), regn: rutnat('regn') },
       stader: fil.stader.map((s) => ({
         namn: s.namn, lat: s.lat, lon: s.lon,
         t: s.temp[h], vind: s.vind[h], vindr: s.vindr[h], regn: s.regn[h]
@@ -112,7 +117,9 @@ window.GlobData = (function () {
     const temp = await hamtaPunkter(punkter.concat(C.STADER));
     const v = lats.map((_, i) => lons.map((_, j) => temp[i * lons.length + j]));
     const stader = C.STADER.map((s, k) => Object.assign({}, s, { t: temp[punkter.length + k] }));
-    const data = { kalla: 'direkt', tid: Date.now(), grid: { lats, lons, v }, stader };
+    const grid = { lats, lons, v };
+    // Direkthämtningen har bara temperatur – vind och nederbörd kräver väderfilen
+    const data = { kalla: 'direkt', tid: Date.now(), grid, lager: { temp: grid }, stader };
     spara(DIREKT, data);
     try { localStorage.removeItem(SPARR); } catch (e) { /* ignorera */ }
     return data;

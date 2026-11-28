@@ -36,20 +36,24 @@ function fejkFil(forskjutning, timmarBakat) {
   const punkter = [];
   for (const lat of lats) for (const lon of lons) punkter.push({ lat, lon });
   const t = (p, k) => Math.round((fejkTemp(p.lat, p.lon, forskjutning) + k) * 10) / 10;
+  // Vind ökar mot polerna (McMurdo blåsigast, Nairobi lugnast).
+  // Nederbörd bara mellan 0° och 40° ost, mest längst österut (Moskva mest, 10 städer regnar).
+  const vind = (p) => Math.round(Math.abs(p.lat) / 5 * 10) / 10;
+  const regn = (p) => (p.lon > 0 && p.lon < 40 ? Math.round(p.lon / 20 * 10) / 10 : 0);
   const grid = { temp: [], vind: [], vindr: [], regn: [] };
   timmar.forEach((_, i) => {
     const k = i - 1;
     grid.temp.push(punkter.map((p) => t(p, k)));
-    grid.vind.push(punkter.map(() => 4));
+    grid.vind.push(punkter.map(vind));
     grid.vindr.push(punkter.map(() => 270));
-    grid.regn.push(punkter.map(() => 0));
+    grid.regn.push(punkter.map(regn));
   });
   return {
     v: 1, skapad: Date.now(), kalla: 'Open-Meteo (CC BY 4.0)', steg, timmar, lats, lons, grid,
     stader: STADER.map((s) => ({
       namn: s.namn, lat: s.lat, lon: s.lon,
-      temp: timmar.map((_, i) => t(s, i - 1)), vind: timmar.map(() => 4),
-      vindr: timmar.map(() => 270), regn: timmar.map(() => 0)
+      temp: timmar.map((_, i) => t(s, i - 1)), vind: timmar.map(() => vind(s)),
+      vindr: timmar.map(() => 270), regn: timmar.map(() => regn(s))
     }))
   };
 }

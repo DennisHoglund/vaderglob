@@ -1,31 +1,95 @@
-// Färgskala för temperatur och textur till globen (ekvidistant kartbild, 2:1)
+// Färgskalor för lagren (temperatur, vind, nederbörd) och kartbild till globen (ekvidistant, 2:1)
 window.GlobFarg = (function () {
-  const STEG = [
-    [-40, [74, 32, 140]],
-    [-30, [30, 59, 184]],
-    [-10, [79, 163, 232]],
-    [0, [180, 225, 240]],
-    [10, [247, 211, 92]],
-    [25, [242, 155, 56]],
-    [40, [224, 72, 47]],
-    [48, [140, 20, 30]]
-  ];
+  const SKALOR = {
+    temp: {
+      enhet: '°',
+      steg: [
+        [-40, [74, 32, 140]],
+        [-30, [30, 59, 184]],
+        [-10, [79, 163, 232]],
+        [0, [180, 225, 240]],
+        [10, [247, 211, 92]],
+        [25, [242, 155, 56]],
+        [40, [224, 72, 47]],
+        [48, [140, 20, 30]]
+      ],
+      etiketter: [-40, -20, 0, 20, 40]
+    },
+    // m/s: lugnt mörkt blågrått → frisk vind grön/gul → storm röd/lila
+    vind: {
+      enhet: ' m/s',
+      steg: [
+        [0, [44, 58, 92]],
+        [3, [58, 120, 170]],
+        [6, [80, 190, 170]],
+        [10, [240, 220, 90]],
+        [15, [245, 150, 50]],
+        [20, [220, 60, 50]],
+        [28, [150, 30, 120]]
+      ],
+      etiketter: [0, 5, 10, 15, 20, 25]
+    },
+    // mm/h: torrt neutralt grått → duggregn ljusblått → skyfall lila/rosa
+    regn: {
+      enhet: ' mm',
+      steg: [
+        [0, [72, 80, 96]],
+        [0.1, [120, 200, 230]],
+        [0.5, [70, 160, 235]],
+        [2, [40, 80, 210]],
+        [5, [120, 60, 200]],
+        [10, [220, 60, 180]]
+      ],
+      etiketter: [0, 0.5, 2, 5, 10]
+    }
+  };
 
-  function farg(t) {
+  function skala(lager) { return SKALOR[lager] || SKALOR.temp; }
+
+  function farg(t, lager) {
+    const steg = skala(lager).steg;
     if (t == null || isNaN(t)) return [60, 66, 80];
-    if (t <= STEG[0][0]) return STEG[0][1].slice();
-    for (let i = 1; i < STEG.length; i++) {
-      if (t <= STEG[i][0]) {
-        const [t0, c0] = STEG[i - 1];
-        const [t1, c1] = STEG[i];
+    if (t <= steg[0][0]) return steg[0][1].slice();
+    for (let i = 1; i < steg.length; i++) {
+      if (t <= steg[i][0]) {
+        const [t0, c0] = steg[i - 1];
+        const [t1, c1] = steg[i];
         const k = (t - t0) / (t1 - t0);
         return c0.map((c, n) => Math.round(c + (c1[n] - c) * k));
       }
     }
-    return STEG[STEG.length - 1][1].slice();
+    return steg[steg.length - 1][1].slice();
   }
 
-  function css(t) { const [r, g, b] = farg(t); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
+  function css(t, lager) { const [r, g, b] = farg(t, lager); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
+
+  // CSS-gradient och etiketter (med position i %) till färgskalan under globen.
+  // Nederbörd har ojämna steg, så den visas med jämnt fördelade stopp.
+  function legend(lager) {
+    const s = skala(lager);
+    const jamn = lager === 'regn';
+    const min = s.steg[0][0], max = s.steg[s.steg.length - 1][0];
+    const pos = (v, i) => (jamn ? (i / (s.steg.length - 1)) * 100 : ((v - min) / (max - min)) * 100);
+    const gradient = 'linear-gradient(90deg,' + s.steg.map(([v, c], i) =>
+      'rgb(' + c.join(',') + ') ' + pos(v, i).toFixed(1) + '%').join(',') + ')';
+    const etiketter = s.etiketter.map((v) => {
+      let p;
+      if (jamn) {
+        const i = s.steg.findIndex(([x]) => x >= v);
+        p = (i / (s.steg.length - 1)) * 100;
+      } else p = pos(v);
+      return { text: format(v, lager, true), pos: p };
+    });
+    return { gradient, etiketter };
+  }
+
+  function format(v, lager, kort) {
+    if (v == null || isNaN(v)) return '–';
+    if (lager === 'vind') return Math.round(v) + (kort ? '' : ' m/s');
+    if (lager === 'regn') return String(Math.round(v * 10) / 10).replace('.', ',') + (kort ? '' : ' mm');
+    const r = Math.round(v);
+    return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + '°';
+  }
 
   // Värde i en punkt ur rutnätet med bilinjär interpolation (longitud runt om)
   function varde(grid, lat, lon) {
@@ -45,7 +109,7 @@ window.GlobFarg = (function () {
     return a * (1 - di) * (1 - dj) + b * (1 - di) * dj + c * di * (1 - dj) + d * di * dj;
   }
 
-  function textur(grid, bredd) {
+  function textur(grid, bredd, lager) {
     const W = bredd || 720, H = W / 2;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -55,7 +119,7 @@ window.GlobFarg = (function () {
       const lat = 90 - (y + 0.5) / H * 180;
       for (let x = 0; x < W; x++) {
         const lon = -180 + (x + 0.5) / W * 360;
-        const [r, g, b] = farg(varde(grid, lat, lon));
+        const [r, g, b] = farg(varde(grid, lat, lon), lager);
         const o = (y * W + x) * 4;
         img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
       }
@@ -64,5 +128,5 @@ window.GlobFarg = (function () {
     return cv.toDataURL('image/png');
   }
 
-  return { farg, css, varde, textur, STEG };
+  return { farg, css, varde, textur, legend, format, SKALOR, STEG: SKALOR.temp.steg };
 })();

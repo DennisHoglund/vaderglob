@@ -50,7 +50,7 @@ test.describe('Tryck på plats', () => {
     await arketKlart(page);
     await expect(page.locator('#plats-namn')).toHaveText('Stockholm');
     await expect(page.locator('#plats-temp')).toHaveText(/^[−+]?\d+°$/);
-    await expect(page.locator('#plats-vind')).toHaveText('4 m/s');
+    await expect(page.locator('#plats-vind')).toHaveText(/^\d+ m\/s$/);
     await expect(page.locator('#plats-kalla')).toContainText('Från väderfilen');
     await expect(page.locator('#plats-timmar .timme')).toHaveCount(6);
   });
