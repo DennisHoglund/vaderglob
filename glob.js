@@ -148,10 +148,11 @@ window.GlobVy = (function () {
     glob.htmlElementsData(nal ? etiketter.concat([{ nal: true, lat: nal.lat, lon: nal.lon }]) : etiketter);
   }
 
-  function visa(data, nyaEtiketter, lager) {
+  // sol: subsolär punkt för dag/natt, eller null
+  function visa(data, nyaEtiketter, lager, sol) {
     if (!glob) return;
     const grid = (data.lager && data.lager[lager]) || data.grid;
-    glob.globeImageUrl(window.GlobFarg.textur(grid, 1024, data.lager && data.lager[lager] ? lager : 'temp'));
+    glob.globeImageUrl(window.GlobFarg.textur(grid, 1024, data.lager && data.lager[lager] ? lager : 'temp', sol || null));
     etiketter = nyaEtiketter;
     ritaElement();
     schemalagRensa();

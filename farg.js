@@ -109,7 +109,11 @@ window.GlobFarg = (function () {
     return a * (1 - di) * (1 - dj) + b * (1 - di) * dj + c * di * (1 - dj) + d * di * dj;
   }
 
-  function textur(grid, bredd, lager) {
+  // Nattsidan mörkas till NATT av full ljusstyrka, med en lätt blå ton
+  const NATT = 0.38;
+
+  // sol = subsolär punkt från GlobSol (eller null = ingen dag/natt)
+  function textur(grid, bredd, lager, sol) {
     const W = bredd || 720, H = W / 2;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -119,7 +123,11 @@ window.GlobFarg = (function () {
       const lat = 90 - (y + 0.5) / H * 180;
       for (let x = 0; x < W; x++) {
         const lon = -180 + (x + 0.5) / W * 360;
-        const [r, g, b] = farg(varde(grid, lat, lon), lager);
+        let [r, g, b] = farg(varde(grid, lat, lon), lager);
+        if (sol) {
+          const f = NATT + (1 - NATT) * window.GlobSol.ljus(lat, lon, sol);
+          r *= f; g *= f; b = Math.min(255, b * f + (1 - f) * 40);
+        }
         const o = (y * W + x) * 4;
         img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
       }

@@ -60,6 +60,12 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Rutorna: Vind → Lugnast/Blåsigast just nu. Nederbörd → antal städer med nederbörd (≥ 0,1 mm) och Mest nederbörd. Tryck öppnar arket för platsen.
 - Etiketter på globen: Stockholm + ytterligheterna för valt lager.
 
+### 4.5 Dag och natt (klar)
+- `sol.js` (`GlobSol`) räknar ut var solen står rakt ovanför (subsolär punkt) från klockan – ingen nätåtkomst, fel < 0,5°.
+- Kartbilden mörkas på nattsidan till 38 % ljus med en lätt blå ton. Skymningszonen är mjuk: solen 0–8° under horisonten.
+- Uppdateras när globen ritas om (minst var 5:e minut), så gränsen flyttar sig med tiden.
+- Månknappen uppe till höger slår av och på. Valet sparas (`vaderglob-dagnatt`), på som standard.
+
 ## 5. Lagring och offline
 - Väderfilen sparas i `localStorage` (`vaderglob-fil`), direkthämtad reservdata i `vaderglob-data` (färsk i 60 minuter).
 - Appen tittar efter ny timme/ny fil var 5:e minut och när den visas igen.
@@ -83,4 +89,4 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Väderfilen via GitHub Actions (steg 2): telefonen frågar aldrig Open-Meteo i normalfallet, så gränsen per IP (som delas på mobilnätet) spelar ingen roll, och rutnätet kan vara tätare.
 
 ## 8. Kvar att göra
-- Idéer: dag/natt-skuggning, tätare rutnät när man zoomar in.
+- Idéer: reglage för att spola fram timmarna, vindpilar, tätare rutnät när man zoomar in.

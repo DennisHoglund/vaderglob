@@ -38,7 +38,7 @@ Läs `SPEC.md` för hela specifikationen. Det här är reglerna som gäller vid 
 - Stora tryckytor (≥ 44 px), `env(safe-area-inset-*)` för iPhone.
 
 ## Kod
-- Moduler som IIFE på `window` (`GlobConfig`, `GlobFarg`, `GlobData`, `GlobVy`, `GlobPlats`).
+- Moduler som IIFE på `window` (`GlobConfig`, `GlobFarg`, `GlobData`, `GlobVy`, `GlobPlats`, `GlobSol`).
 - `scripts/` är Node-skript för GitHub Actions (CommonJS), inte en del av appen.
 - `localStorage` alltid i try/catch. Nycklar börjar med `vaderglob-`.
 - Escapa all text som hamnar i HTML (`esc()`).

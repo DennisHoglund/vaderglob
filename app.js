@@ -28,6 +28,15 @@
   let lager = (() => { try { const l = localStorage.getItem('vaderglob-lager'); return LAGER.includes(l) ? l : 'temp'; } catch (e) { return 'temp'; } })();
   let senasteData = null;
 
+  // ---------- Dag/natt ----------
+  let dagNatt = (() => { try { return localStorage.getItem('vaderglob-dagnatt') !== 'av'; } catch (e) { return true; } })();
+  function ritaDagNattKnapp() {
+    const b = $('#dagnatt');
+    b.setAttribute('aria-pressed', String(dagNatt));
+    b.setAttribute('aria-label', dagNatt ? 'Dag och natt: på' : 'Dag och natt: av');
+    document.body.dataset.dagnatt = dagNatt ? 'pa' : 'av';
+  }
+
   function oppnaStad(s) {
     return () => { window.GlobVy.flygTill(s.lat, s.lon, true); window.GlobPlats.oppna(s.lat, s.lon); };
   }
@@ -101,7 +110,7 @@
         text: F.format(s[falt], l), farg: l === 'temp' ? F.css(s[falt], l) : null
       };
     });
-    window.GlobVy.visa(data, etiketter, l);
+    window.GlobVy.visa(data, etiketter, l, dagNatt ? window.GlobSol.subsolar(Date.now()) : null);
     ritaLegend(l);
     ritaFlikar(data);
 
@@ -150,6 +159,13 @@
     sattTema(TEMAN[(nu + 1) % TEMAN.length]);
   });
   $('#uppdatera').addEventListener('click', () => uppdatera(true));
+  ritaDagNattKnapp();
+  $('#dagnatt').addEventListener('click', () => {
+    dagNatt = !dagNatt;
+    try { localStorage.setItem('vaderglob-dagnatt', dagNatt ? 'pa' : 'av'); } catch (e) { /* ignorera */ }
+    ritaDagNattKnapp();
+    if (senasteData) visa(senasteData);
+  });
   for (const b of document.querySelectorAll('.lager button')) {
     b.addEventListener('click', () => {
       if (b.disabled || b.dataset.lager === lager) return;

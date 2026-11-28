@@ -18,6 +18,7 @@ Lokalt: `npx http-server . -p 4173` och öppna http://127.0.0.1:4173/
 | `config.js` | Inställningar och städer |
 | `data.js` | Läser väderfilen (reserv: Open-Meteo direkt) och sparar senaste datan |
 | `scripts/hamta-vader.js` | Hämtar världens väder till `vader.json` (körs av GitHub var tredje timme) |
+| `sol.js` | Var solen står – dag och natt på globen |
 | `farg.js` | Färgskala och kartbild till globen |
 | `glob.js` | 3D-globen (globe.gl) |
 | `plats.js` | Tryck på plats: arket med vädret där |
