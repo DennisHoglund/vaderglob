@@ -19,9 +19,10 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 ## 4. Funktioner
 ### 4.1 Globen (steg 1 – klar)
 - 3D-glob som snurrar långsamt av sig själv och slutar när man rör den. Dra för att snurra, nyp för att zooma.
-- Temperaturen hämtas för ett rutnät var 15:e grad (12 × 24 = 288 punkter) plus 35 namngivna städer = 323 platser, i anrop om 100 koordinater.
-- Open-Meteos gratisnivå räknar **varje plats som ett anrop**: högst 600 per minut, 5 000 per timme och 10 000 per dag. Därför 15° rutnät och uppdatera-knappen hämtar bara om datan är äldre än en minut.
-- Svarar servern 429 visas ”Väderservern tar emot för många anrop just nu. Vänta en minut …”.
+- Temperaturen hämtas för ett rutnät var 20:e grad (9 × 18 = 162 punkter) plus 35 namngivna städer = 197 platser, i anrop om 100 koordinater.
+- Open-Meteos gratisnivå räknar **varje plats som ett anrop**: högst 600 per minut, 5 000 per timme och 10 000 per dag. Därför 20° rutnät, bara en hämtning åt gången och uppdatera-knappen hämtar bara om datan är äldre än en minut.
+- Svarar servern 429 sparas en spärr (`vaderglob-sparr`) efter vilken gräns som nåddes: minut → 65 s, timme → 1 h, dygn → 6 h. Under spärren frågar appen inte servern, utan visar senaste datan och ”Nytt försök kl HH:MM”.
+- Ny version av appen (service worker) laddar inte om sidan mitt i en hämtning och inte vid första installationen – annars blir det två hämtningar direkt efter varandra.
 - Rutnätet interpoleras bilinjärt till en kartbild (1024 × 512) som läggs på globen.
 - Etiketter för Stockholm samt kallaste och varmaste staden.
 - Kort med kallast och varmast just nu. Tryck på ett kort så vrids globen dit.
@@ -49,7 +50,7 @@ Flikarna Vind och Nederbörd byter vad globen färgas efter. Nu inaktiva.
 
 ## 7. Beslut
 - Open-Meteo i stället för färdiga väderrutor (t.ex. OpenWeatherMap), eftersom det inte kräver nyckel.
-- 15° rutnät (323 platser per hämtning). Första versionen hade 10° (683 platser) och gick över gränsen 600 per minut, så hela hämtningen föll.
+- 20° rutnät (197 platser per hämtning). 10° (683 platser) gick över gränsen 600 per minut. 15° (323) räckte inte heller när sidan laddades om av en ny service worker mitt i hämtningen.
 - Mocken i testerna har samma gräns som Open-Meteo (600 platser per minut) så att det inte händer igen.
 
 ## 8. Kvar att göra

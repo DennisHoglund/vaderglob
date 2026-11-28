@@ -47,7 +47,10 @@
     window.GlobVy.visa(data, valda.map((s) => ({ ...s, text: grader(s.t), farg: window.GlobFarg.css(s.t) })));
 
     const st = $('#status');
-    if (data.gammal) {
+    if (data.gammal && data.sparr) {
+      st.textContent = 'Väderservern är upptagen – visar väder från ' + klocka(data.tid) + '. Nytt försök kl ' + klocka(data.sparr) + '.';
+      st.classList.add('varning');
+    } else if (data.gammal) {
       st.textContent = 'Offline – visar väder från ' + klocka(data.tid);
       st.classList.add('varning');
     } else {
@@ -58,6 +61,7 @@
   }
 
   let hamtar = false;
+  let laddaOmSen = false; // ny version av appen väntar tills pågående hämtning är klar
   async function uppdatera(tvinga) {
     if (hamtar) return;
     hamtar = true;
@@ -66,13 +70,14 @@
     try {
       visa(await window.GlobData.hamta(tvinga));
     } catch (e) {
-      $('#status').textContent = e.message === 'för många anrop'
-        ? 'Väderservern tar emot för många anrop just nu. Vänta en minut och tryck på uppdatera.'
+      $('#status').textContent = e.typ === 'sparr'
+        ? 'Väderservern tar emot för många anrop just nu. Försök igen kl ' + klocka(e.till) + '.'
         : 'Kunde inte hämta väder. Kontrollera nätet och tryck på uppdatera.';
       $('#status').classList.add('varning');
     } finally {
       hamtar = false;
       $('#uppdatera').classList.remove('snurrar');
+      if (laddaOmSen) location.reload();
     }
   }
 
@@ -94,12 +99,16 @@
 
   // ---------- Service worker ----------
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // Ladda bara om vid en uppdatering (inte första installationen), och inte mitt i en hämtning:
+    // annars hämtas vädret två gånger direkt efter varandra och Open-Meteos minutgräns nås.
+    const hadeVersion = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('./sw.js').catch(() => {});
     let laddadOm = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (laddadOm) return;
+      if (!hadeVersion || laddadOm) return;
       laddadOm = true;
-      location.reload();
+      if (hamtar) laddaOmSen = true;
+      else location.reload();
     });
   }
 })();

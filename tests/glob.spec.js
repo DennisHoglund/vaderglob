@@ -11,8 +11,9 @@ test.describe('Globen', () => {
     await expect(page.locator('#kallast-temp')).toHaveText('−26°');
     await expect(page.locator('#varmast-namn')).toHaveText('Alice Springs');
     await expect(page.locator('#varmast-temp')).toHaveText('+36°');
-    // 12 × 24 rutnätspunkter + 35 städer = 323 platser i omgångar om 100
-    expect(api.anrop).toBe(4);
+    // 9 × 18 rutnätspunkter + 35 städer = 197 platser i omgångar om 100
+    expect(api.anrop).toBe(2);
+    expect(api.platser).toBe(197);
     expect(api.platser).toBeLessThanOrEqual(600); // Open-Meteos gräns per minut
     await bild(page, 'Globen med temperatur');
   });
@@ -69,7 +70,26 @@ test.describe('Globen', () => {
     api.platser = 600; // minutgränsen är redan nådd
     await page.goto('./');
     await expect(page.locator('#status')).toContainText('för många anrop');
-    await expect(page.locator('#status')).toContainText('Vänta en minut');
+    await expect(page.locator('#status')).toContainText('Försök igen kl');
+  });
+
+  test('efter för många anrop frågar appen inte servern igen förrän spärren gått ut', {
+    annotation: { type: 'testfall', description: 'TC-GLB-09' }
+  }, async ({ page, api }) => {
+    api.platser = 600;
+    api.orsak429 = 'Hourly API request limit exceeded. Please try again in the next hour.';
+    await page.goto('./');
+    await expect(page.locator('#status')).toContainText('Försök igen kl');
+    const fore = api.anrop;
+    // Användaren trycker igen och öppnar appen på nytt: inga nya anrop under spärren
+    await page.getByRole('button', { name: 'Uppdatera' }).click();
+    await page.reload();
+    await expect(page.locator('#status')).toContainText('för många anrop');
+    expect(api.anrop).toBe(fore);
+    // Timgräns: nästa försök är om en timme
+    const sparr = await page.evaluate(() => JSON.parse(localStorage.getItem('vaderglob-sparr')));
+    expect(sparr.typ).toBe('timme');
+    expect(sparr.till - Date.now()).toBeGreaterThan(50 * 60000);
   });
 
   test('tryck på varmast-kortet flyger till platsen', {

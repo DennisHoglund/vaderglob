@@ -1,7 +1,7 @@
 // Inställningar för Väderglob
 window.GlobConfig = {
   API: 'https://api.open-meteo.com/v1/forecast',
-  GRID_STEG: 15,          // grader mellan mätpunkterna: 12 × 24 = 288 punkter (+ städer), under gränsen 600/minut
+  GRID_STEG: 20,          // grader mellan mätpunkterna: 9 × 18 = 162 punkter + 35 städer = 197 platser per hämtning
   BATCH: 100,             // antal koordinater per anrop till Open-Meteo
   CACHE_MIN: 60,          // så länge hämtad data räknas som färsk (Open-Meteo uppdaterar ungefär en gång i timmen)
   UPPDATERA_MIN: 60,      // automatisk uppdatering medan appen är öppen

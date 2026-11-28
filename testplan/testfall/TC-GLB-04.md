@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L44) – *uppdatera-knappen hämtar nytt väder* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L45) – *uppdatera-knappen hämtar nytt väder* |
 
 ## Steg
 

@@ -14,7 +14,7 @@ Läs `SPEC.md` för hela specifikationen. Det här är reglerna som gäller vid 
 ## Får aldrig brytas
 - Inga hemligheter i koden. Open-Meteo kräver ingen nyckel.
 - Håll nere antalet anrop till Open-Meteo. Varje plats räknas som ett anrop: högst **600 per minut**, 5 000 per timme, 10 000 per dag.
-  En hämtning är i dag 323 platser. Ändra inte `CACHE_MIN`, `GRID_STEG` eller antalet städer utan att räkna på det.
+  En hämtning är i dag 197 platser. Vid 429 sparas en spärr – appen får inte fråga servern igen under spärren. Ändra inte `CACHE_MIN`, `GRID_STEG` eller antalet städer utan att räkna på det.
 - Appen ska fungera utan WebGL (siffrorna visas ändå) och utan nät (senaste datan).
 
 ## Vid varje ändring
