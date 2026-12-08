@@ -35,7 +35,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 ### 4.2 Väderfilen från GitHub (steg 2 – klar)
 - `.github/workflows/vader.yml` kör `scripts/hamta-vader.js` var tredje timme (`7 */3 * * *`), manuellt och vid ändring av skriptet eller `config.js`.
 - Skriptet hämtar 648 rutnätspunkter + 142 städer = 790 platser, **timvis från förra timmen och 8 timmar framåt**: temperatur, vind (m/s), vindriktning och nederbörd.
-  Det pausar så att högst 500 platser frågas per minut och försöker igen vid 429. 8 körningar × 790 ≈ 6 300 anrop per dygn (gräns 10 000).
+  Det pausar så att högst 500 platser frågas per minut (även vid omförsök). Vid nätverksfel och 5xx försöker det upp till 3 gånger (15 s, 30 s), vid 429 för minut/timme väntar det en minut och försöker igen. Vid 429 för dygnsgränsen ger det upp direkt – GitHubs runners delar IP-adresser, så kvoten kan vara förbrukad av andra. 8 körningar × 790 ≈ 6 300 anrop per dygn (gräns 10 000).
 - Filen pushas med `--force` till grenen `data` (bara senaste filen, ingen historik) och läses från `https://raw.githubusercontent.com/DennisHoglund/vaderglob/data/vader.json`.
 - Appen väljer själv timmen som gäller nu, så globen byter timme utan nya hämtningar. Filen hämtas igen om den är äldre än 15 minuter (gratis, ingen gräns).
 - Filen räknas som för gammal om den inte har någon timme inom den senaste timmen. Då används reserven.

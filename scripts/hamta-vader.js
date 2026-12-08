@@ -13,6 +13,7 @@ const API = 'https://api.open-meteo.com/v1/forecast';
 const STEG = 10;              // grader mellan rutnätspunkterna
 const BATCH = 100;            // platser per anrop
 const PER_MINUT = 500;        // vår egen gräns per minut (Open-Meteo tillåter 600)
+const FORSOK = 3;             // försök per omgång vid nätverksfel, 5xx eller 429
 const TIMMAR_BAKAT = 1;
 const TIMMAR_FRAMAT = 8;      // räcker även om GitHub startar körningen sent
 const VARIABLER = ['temperature_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation'];
@@ -49,12 +50,14 @@ async function hamta({ fetch = global.fetch, vanta = (ms) => new Promise((r) => 
 
   for (let i = 0; i < alla.length; i += BATCH) {
     const del = alla.slice(i, i + BATCH);
-    if (iMinuten + del.length > PER_MINUT) {
+    // Körs före varje försök, så att även omförsök håller sig under minutgränsen
+    const minutgrans = async () => {
+      if (iMinuten + del.length <= PER_MINUT) return;
       const kvar = 61000 - (Date.now() - minutStart);
       if (kvar > 0) { logg(`Väntar ${Math.ceil(kvar / 1000)} s för Open-Meteos minutgräns…`); await vanta(kvar); }
       iMinuten = 0;
       minutStart = Date.now();
-    }
+    };
     const url = API +
       '?latitude=' + del.map((p) => p.lat.toFixed(2)).join(',') +
       '&longitude=' + del.map((p) => p.lon.toFixed(2)).join(',') +
@@ -62,15 +65,36 @@ async function hamta({ fetch = global.fetch, vanta = (ms) => new Promise((r) => 
       '&past_hours=' + TIMMAR_BAKAT + '&forecast_hours=' + TIMMAR_FRAMAT +
       '&wind_speed_unit=ms&timezone=GMT&timeformat=unixtime';
 
+    // Försök upp till FORSOK gånger vid nätverksfel, 5xx och minut-/timgräns.
+    // Dygnsgränsen (429 "Daily") ger upp direkt – GitHubs delade IP kan ha slut på kvoten.
     let res;
     for (let forsok = 1; ; forsok++) {
-      res = await fetch(url);
+      await minutgrans();
+      try {
+        res = await fetch(url);
+      } catch (e) {
+        iMinuten += del.length; // räkna anropet ändå, servern kan ha tagit emot det
+        const orsak = (e.cause && (e.cause.code || e.cause.message)) || e.message;
+        if (forsok === FORSOK) throw new Error(`Nätverksfel mot Open-Meteo efter ${FORSOK} försök (${orsak})`);
+        logg(`Nätverksfel (${orsak}), väntar ${15 * forsok} s och försöker igen…`);
+        await vanta(15000 * forsok);
+        continue;
+      }
       iMinuten += del.length;
-      if (res.status !== 429 || forsok === 3) break;
-      logg('429 från Open-Meteo, väntar en minut och försöker igen…');
-      await vanta(65000);
-      iMinuten = 0;
-      minutStart = Date.now();
+      if (res.ok || forsok === FORSOK) break;
+      if (res.status === 429) {
+        const text = await res.text();
+        if (/daily/i.test(text)) throw new Error('Open-Meteos dygnsgräns är nådd (troligen delad IP hos GitHub). Nästa körning försöker igen. ' + text.slice(0, 200));
+        logg('429 från Open-Meteo, väntar en minut och försöker igen…');
+        await vanta(65000);
+        iMinuten = 0;
+        minutStart = Date.now();
+      } else if (res.status >= 500) {
+        logg(`Open-Meteo svarade ${res.status}, väntar ${15 * forsok} s och försöker igen…`);
+        await vanta(15000 * forsok);
+      } else {
+        break;
+      }
     }
     if (!res.ok) throw new Error('Open-Meteo svarade ' + res.status + ': ' + (await res.text()).slice(0, 200));
     let json = await res.json();

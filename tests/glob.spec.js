@@ -224,4 +224,41 @@ test.describe('Väderfilen', () => {
     expect(data.stader).toHaveLength(142);
     expect(data.stader[0]).toMatchObject({ namn: 'Stockholm', temp: expect.any(Array) });
   });
+
+  test('hämtskriptet försöker igen vid nätverksfel och ger upp direkt vid dygnsgränsen', {
+    annotation: { type: 'testfall', description: 'TC-DAT-07' }
+  }, async () => {
+    const { hamta } = require('../scripts/hamta-vader.js');
+    const t0 = Math.floor(Date.now() / 3600000) * 3600;
+    const okSvar = (url) => {
+      const lats = new URL(url).searchParams.get('latitude').split(',');
+      const tid = Array.from({ length: 9 }, (_, i) => t0 + i * 3600);
+      const svar = lats.map(() => ({ hourly: { time: tid, temperature_2m: tid.map(() => 1), wind_speed_10m: tid.map(() => 1),
+        wind_direction_10m: tid.map(() => 1), precipitation: tid.map(() => 0) } }));
+      return { ok: true, status: 200, json: async () => svar, text: async () => '' };
+    };
+    const tyst = { vanta: async () => {}, logg: () => {} };
+
+    // Två nätverksfel i rad på tredje omgången – skriptet ska klara sig
+    let anrop = 0;
+    const data = await hamta({ ...tyst, fetch: async (url) => {
+      anrop++;
+      if (anrop === 3 || anrop === 4) throw new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } });
+      return okSvar(url);
+    } });
+    expect(data.stader).toHaveLength(142);
+    expect(anrop).toBe(10); // 8 omgångar + 2 omförsök
+
+    // Tre nätverksfel i rad ger ett begripligt fel
+    await expect(hamta({ ...tyst, fetch: async () => { throw new TypeError('fetch failed', { cause: { code: 'ETIMEDOUT' } }); } }))
+      .rejects.toThrow('Nätverksfel mot Open-Meteo efter 3 försök (ETIMEDOUT)');
+
+    // Dygnsgränsen: ett enda anrop, inga onödiga väntetider
+    let dygnAnrop = 0;
+    await expect(hamta({ ...tyst, fetch: async () => {
+      dygnAnrop++;
+      return { ok: false, status: 429, text: async () => '{"reason":"Daily API request limit exceeded. Please try again tomorrow.","error":true}' };
+    } })).rejects.toThrow('dygnsgräns');
+    expect(dygnAnrop).toBe(1);
+  });
 });

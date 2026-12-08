@@ -53,6 +53,7 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-DAT-04](testfall/TC-DAT-04.md) | [För gammal väderfil ger direkthämtning](testfall/TC-DAT-04.md) | Medel | 🤖 |
 | [TC-DAT-05](testfall/TC-DAT-05.md) | [Hämtskriptet håller sig under minutgränsen](testfall/TC-DAT-05.md) | Hög | 🤖 |
 | [TC-DAT-06](testfall/TC-DAT-06.md) | [GitHub hämtar väderdata var tredje timme](testfall/TC-DAT-06.md) | Hög | 🖐️ |
+| [TC-DAT-07](testfall/TC-DAT-07.md) | [Hämtskriptet tål nätverksfel och dygnsgränsen](testfall/TC-DAT-07.md) | Hög | 🤖 |
 
 ## Tryck på plats
 
