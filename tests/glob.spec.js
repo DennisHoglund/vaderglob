@@ -1,4 +1,4 @@
-const { test, expect, bild, aldraData } = require('./hjalp');
+const { test, expect, bild, oppnaLatt3D, aldraData } = require('./hjalp');
 
 test.describe('Globen', () => {
   test('hämtar världens väder och visar kallast och varmast', {
@@ -107,9 +107,7 @@ test.describe('Fingrar på globen', () => {
   // latt3D: låg upplösning och ingen egen snurr, eftersom WebGL ritas i mjukvara i CI.
   async function startaGlob(page) {
     test.slow();
-    await page.addInitScript(() => { window.VADERGLOB_TEST = { pausaGlob: true, latt3D: true }; });
-    await page.goto('./');
-    await expect(page.locator('body')).toHaveAttribute('data-laddat', 'ja', { timeout: 15000 });
+    await oppnaLatt3D(page);
     await page.evaluate(() => window.GlobVy.fortsatt());
     test.skip(!(await page.evaluate(() => window.GlobVy.finns())), 'WebGL saknas');
     await expect(page.locator('.etikett[data-syns="ja"]').first()).toBeVisible({ timeout: 30000 });
@@ -156,6 +154,20 @@ test.describe('Fingrar på globen', () => {
     const e = await etikett(page);
     await page.touchscreen.tap(e.x, e.y);
     await expect(page.locator('#plats-namn')).toHaveText(e.namn);
+    await page.getByRole('button', { name: 'Stäng' }).click();
+    // Tryck på själva globen, mellan etiketterna
+    const fri = await page.evaluate(() => {
+      const g = document.querySelector('#glob').getBoundingClientRect();
+      const rutor = [...document.querySelectorAll('.etikett[data-syns="ja"]')].map((x) => x.getBoundingClientRect());
+      for (let dy = 0; dy < 90; dy += 5) for (let dx = -60; dx <= 60; dx += 5) {
+        const x = g.x + g.width / 2 + dx, y = g.y + g.height / 2 + dy;
+        if (!rutor.some((r) => x > r.left - 10 && x < r.right + 10 && y > r.top - 14 && y < r.bottom + 14)) return { x, y };
+      }
+      return null;
+    });
+    await expect(page.locator('#plats')).toBeHidden();
+    await page.touchscreen.tap(fri.x, fri.y);
+    await expect(page.locator('#plats')).toBeVisible({ timeout: 20000 });
     await page.getByRole('button', { name: 'Stäng' }).click();
     await page.locator('#varmast').click();
     await expect.poll(async () => (await vy(page)).altitude, { timeout: 40000 }).toBeLessThan(0.7);

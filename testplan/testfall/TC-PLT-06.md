@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L100) – *stäng-knappen stänger arket* |
+| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L104) – *stäng-knappen stänger arket* |
 
 ## Steg
 

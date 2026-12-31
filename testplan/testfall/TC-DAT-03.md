@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L225) – *saknas väderfilen frågar appen Open-Meteo direkt* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L237) – *saknas väderfilen frågar appen Open-Meteo direkt* |
 
 ## Steg
 

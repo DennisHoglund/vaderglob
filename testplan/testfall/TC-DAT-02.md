@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L208) – *globen följer med när en ny timme börjar, utan ny hämtning* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L220) – *globen följer med när en ny timme börjar, utan ny hämtning* |
 
 ## Steg
 

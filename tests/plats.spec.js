@@ -1,4 +1,4 @@
-const { test, expect, bild } = require('./hjalp');
+const { test, expect, bild, oppnaLatt3D } = require('./hjalp');
 
 // Väntar tills arket har försökt hämta detaljer (lyckat eller inte)
 async function arketKlart(page) {
@@ -76,7 +76,11 @@ test.describe('Tryck på plats', () => {
 
   test('globens etiketter syns inte igenom arket', {
     annotation: { type: 'testfall', description: 'TC-PLT-08' }
-  }, async ({ appen: page }) => {
+  }, async ({ page, api }) => {
+    test.slow();
+    await oppnaLatt3D(page);
+    // Etiketterna släpper igenom tryck. Slå på det här, annars hittar elementFromPoint dem aldrig.
+    await page.addStyleTag({ content: '.etikett { pointer-events: auto !important; }' });
     await page.evaluate(() => window.GlobVy.fortsatt()); // etiketterna ritas när globen ritas
     await page.locator('#varmast').click();
     await expect(page.getByRole('dialog')).toBeVisible();

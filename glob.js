@@ -152,7 +152,7 @@ window.GlobVy = (function () {
   const fingrar = new Set();
   let nyper = false;            // sant från andra fingret tills alla har lyfts
   let tryck = null;             // { x, y, tid } för ett möjligt tryck med ett finger
-  let etikettTryckt = 0;
+  let tryckPaGlob = false;      // senaste gesten var ett rent tryck, och inte på en etikett
   let flygerTill = 0;           // klockslag när pågående flygning är framme
 
   function etikettVid(x, y) {
@@ -170,10 +170,11 @@ window.GlobVy = (function () {
 
     el.addEventListener('pointerdown', (e) => {
       fingrar.add(e.pointerId);
+      tryckPaGlob = false;
       // Avbryt en pågående flygning, annars drar den och fingrarna åt olika håll
       if (Date.now() < flygerTill) { flygerTill = 0; glob.pointOfView(glob.pointOfView(), 0); }
       if (fingrar.size === 1) {
-        tryck = { x: e.clientX, y: e.clientY, tid: Date.now() };
+        tryck = { x: e.clientX, y: e.clientY, tid: e.timeStamp };
       } else {
         tryck = null;
         nyper = true;
@@ -189,16 +190,19 @@ window.GlobVy = (function () {
         nyper = false;
         ctl.rotateSpeed = glob.pointOfView().altitude * 0.3; // samma som globe.gl
       }
-      if (!t || e.type !== 'pointerup' || Date.now() - t.tid > 600 || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
+      if (!t || e.type !== 'pointerup' || e.timeStamp - t.tid > 600 || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
       const d = etikettVid(e.clientX, e.clientY);
-      if (d && vidKlick) { etikettTryckt = Date.now(); vidKlick(d.lat, d.lon); }
+      if (!d) tryckPaGlob = true;
+      else if (vidKlick) vidKlick(d.lat, d.lon);
     };
     window.addEventListener('pointerup', upp, true);
     window.addEventListener('pointercancel', upp, true);
   }
 
   function klick(p) {
-    if (Date.now() - etikettTryckt < 400) return; // trycket gällde etiketten, inte globen under den
+    // globe.gl kan räkna en nypning eller ett drag som ett tryck när telefonen går långsamt
+    if (!tryckPaGlob) return;
+    tryckPaGlob = false;
     if (p && typeof p.lat === 'number' && vidKlick) vidKlick(p.lat, p.lng);
   }
 

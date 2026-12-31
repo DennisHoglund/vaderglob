@@ -37,4 +37,12 @@ async function aldraData(page, minuter) {
   }, minuter * 60000);
 }
 
-module.exports = { test, expect: base.expect, bild, aldraData };
+// Öppnar appen med lätt 3D (låg upplösning, ingen egen snurr) för tester där globen måste ritas:
+// WebGL ritas i mjukvara i CI och hinner annars inte med. Använd fixturen api, inte appen.
+async function oppnaLatt3D(page) {
+  await page.addInitScript(() => { window.VADERGLOB_TEST = { pausaGlob: true, latt3D: true }; });
+  await page.goto('./');
+  await base.expect(page.locator('body')).toHaveAttribute('data-laddat', 'ja', { timeout: 15000 });
+}
+
+module.exports = { test, expect: base.expect, oppnaLatt3D, bild, aldraData };
