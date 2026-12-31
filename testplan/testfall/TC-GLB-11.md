@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L125) – *nypning zoomar utan att vrida globen, även med ett finger på en etikett* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L130) – *nypning zoomar utan att vrida globen, även med ett finger på en etikett* |
 
 ## Steg
 

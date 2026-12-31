@@ -90,7 +90,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Fejkvädret ger kallast i Kiruna (−26°) och varmast i Alice Springs (+36°). Mocken svarar 429 över 600 platser per minut, precis som Open-Meteo.
 - Mocken skapar en fejkad `vader.json` där varje timme är 1° varmare, så att timbytet kan testas.
 - Hämtskriptet testas utan nät med fejkad `fetch` och `vanta` (TC-DAT-05).
-- I testerna sätts `window.VADERGLOB_TEST.pausaGlob` så att globen är pausad: WebGL ritas i mjukvara i CI och tar annars hela processorn. `bild()` låter globen rita en stund före skärmdumpen.
+- I testerna sätts `window.VADERGLOB_TEST.pausaGlob` så att globen är pausad: WebGL ritas i mjukvara i CI och tar annars hela processorn. Testerna som nyper och trycker på globen använder dessutom `latt3D` (låg upplösning, ingen egen snurr). `bild()` låter globen rita en stund före skärmdumpen.
 - Testplan i `testplan/`, rapport på https://dennishoglund.github.io/vaderglob/rapport/
 
 ## 7. Beslut

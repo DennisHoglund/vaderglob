@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L153) – *tryck på en etikett flyger nära och öppnar staden* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L152) – *tryck på en etikett flyger nära och öppnar staden* |
 
 ## Steg
 

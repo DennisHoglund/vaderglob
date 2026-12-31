@@ -65,7 +65,8 @@ window.GlobVy = (function () {
 
       const ctl = glob.controls();
       ctl.addEventListener('change', schemalagRensa);
-      ctl.autoRotate = true;
+      const test = window.VADERGLOB_TEST || {};
+      ctl.autoRotate = !test.latt3D;
       ctl.autoRotateSpeed = 0.35;
       ctl.enableDamping = true;
       ctl.zoomToCursor = false;   // zooma rakt in, annars glider globen i sidled när man nyper
@@ -76,7 +77,7 @@ window.GlobVy = (function () {
       el.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { passive: true });
 
       // Begränsa upplösningen så att globen inte drar onödigt mycket batteri
-      glob.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      glob.renderer().setPixelRatio(test.latt3D ? 0.25 : Math.min(window.devicePixelRatio || 1, 2));
       storlek();
       window.addEventListener('resize', storlek);
       laddaLand();

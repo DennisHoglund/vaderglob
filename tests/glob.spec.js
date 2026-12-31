@@ -104,10 +104,15 @@ test.describe('Globen', () => {
 
 test.describe('Fingrar på globen', () => {
   // Kräver 3D (WebGL). Utan det visas ingen glob att nypa på.
+  // latt3D: låg upplösning och ingen egen snurr, eftersom WebGL ritas i mjukvara i CI.
   async function startaGlob(page) {
+    test.slow();
+    await page.addInitScript(() => { window.VADERGLOB_TEST = { pausaGlob: true, latt3D: true }; });
+    await page.goto('./');
+    await expect(page.locator('body')).toHaveAttribute('data-laddat', 'ja', { timeout: 15000 });
     await page.evaluate(() => window.GlobVy.fortsatt());
     test.skip(!(await page.evaluate(() => window.GlobVy.finns())), 'WebGL saknas');
-    await expect(page.locator('.etikett[data-syns="ja"]').first()).toBeVisible();
+    await expect(page.locator('.etikett[data-syns="ja"]').first()).toBeVisible({ timeout: 30000 });
     await page.waitForTimeout(1500); // globen har växt fram
   }
   const vy = (page) => page.evaluate(() => window.GlobVy.vy());
@@ -124,7 +129,7 @@ test.describe('Fingrar på globen', () => {
 
   test('nypning zoomar utan att vrida globen, även med ett finger på en etikett', {
     annotation: { type: 'testfall', description: 'TC-GLB-11' }
-  }, async ({ appen: page, browserName }) => {
+  }, async ({ page, api, browserName }) => {
     test.skip(browserName !== 'chromium', 'Flera fingrar kan bara simuleras i Chromium');
     await startaGlob(page);
     const cdp = await page.context().newCDPSession(page);
@@ -133,16 +138,10 @@ test.describe('Fingrar på globen', () => {
     const fingrar = (d) => [{ x: e.x, y: e.y, id: 1 }, { x: e.x + 30 + d, y: e.y + 30 + d, id: 2 }];
     await ror('touchStart', [fingrar(0)[0]]);
     await ror('touchStart', fingrar(0));
-    // Globens egen snurr bromsas per bildruta, vilket tar tid när WebGL ritas i mjukvara
-    await expect.poll(async () => {
-      const a = await vy(page);
-      await page.waitForTimeout(400);
-      return Math.abs((await vy(page)).lng - a.lng);
-    }, { timeout: 15000 }).toBeLessThan(0.05);
     const fore = await vy(page);
     for (let i = 1; i <= 6; i++) { await ror('touchMove', fingrar(i * 10)); await page.waitForTimeout(50); }
     await ror('touchEnd', []);
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1500);
     const efter = await vy(page);
     expect(efter.altitude).toBeLessThan(fore.altitude * 0.7);
     expect(Math.abs(efter.lat - fore.lat)).toBeLessThan(2);
@@ -152,15 +151,14 @@ test.describe('Fingrar på globen', () => {
 
   test('tryck på en etikett flyger nära och öppnar staden', {
     annotation: { type: 'testfall', description: 'TC-GLB-12' }
-  }, async ({ appen: page }) => {
+  }, async ({ page, api }) => {
     await startaGlob(page);
     const e = await etikett(page);
     await page.touchscreen.tap(e.x, e.y);
     await expect(page.locator('#plats-namn')).toHaveText(e.namn);
     await page.getByRole('button', { name: 'Stäng' }).click();
     await page.locator('#varmast').click();
-    await expect.poll(async () => (await vy(page)).altitude, { timeout: 15000 }).toBeLessThan(0.7);
-    await bild(page, 'Nära varmaste orten');
+    await expect.poll(async () => (await vy(page)).altitude, { timeout: 40000 }).toBeLessThan(0.7);
   });
 });
 

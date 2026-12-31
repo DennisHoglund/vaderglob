@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L290) – *hämtskriptet försöker igen vid nätverksfel och ger upp direkt vid dygnsgränsen* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L288) – *hämtskriptet försöker igen vid nätverksfel och ger upp direkt vid dygnsgränsen* |
 
 ## Steg
 
