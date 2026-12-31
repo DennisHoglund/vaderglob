@@ -187,6 +187,7 @@
 
   window.GlobVy.init($('#glob'));
   window.GlobPlats.init();
+  window.GlobSok.init();
   uppdatera(false);
   setInterval(() => { if (document.visibilityState === 'visible') uppdatera(false); }, C.UPPDATERA_MIN * 60000);
   document.addEventListener('visibilitychange', () => {

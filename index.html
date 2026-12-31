@@ -24,6 +24,9 @@
         <h1>Världen just nu</h1>
       </div>
       <div class="knappar">
+        <button id="sok" class="rund" type="button" aria-label="Sök plats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20.5 20.5L16 16"></path></svg>
+        </button>
         <button id="dagnatt" class="rund" type="button" aria-pressed="true" aria-label="Dag och natt: på">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
         </button>
@@ -64,6 +67,16 @@
 
     <p id="status" class="status" role="status">Hämtar världens väder…</p>
   </main>
+
+  <section id="sokruta" class="sokruta" role="dialog" aria-label="Sök plats" hidden>
+    <form id="sok-form" class="sokrad" role="search">
+      <input id="sok-falt" type="search" enterkeyhint="search" placeholder="Sök ort" aria-label="Ort"
+             autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
+      <button id="sok-stang" class="avbryt" type="button">Avbryt</button>
+    </form>
+    <p id="sok-info" class="liten sok-info" role="status"></p>
+    <ul id="sok-traffar" class="traffar"></ul>
+  </section>
 
   <section id="plats" class="ark" role="dialog" aria-labelledby="plats-namn" hidden>
     <div class="handtag" aria-hidden="true"></div>
@@ -113,6 +126,7 @@
   <script src="data.js"></script>
   <script src="glob.js"></script>
   <script src="plats.js"></script>
+  <script src="sok.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

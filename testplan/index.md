@@ -5,8 +5,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 41 |
-| **Automatiserade** | 35 (körs på iPhone/WebKit och Android/Chromium) |
+| **Testfall** | 48 |
+| **Automatiserade** | 42 (körs på iPhone/WebKit och Android/Chromium) |
 | **Manuella** | 6 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -67,6 +67,18 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-PLT-06](testfall/TC-PLT-06.md) | [Stäng-knappen stänger arket](testfall/TC-PLT-06.md) | Medel | 🤖 |
 | [TC-PLT-07](testfall/TC-PLT-07.md) | [Tryck var som helst på globen](testfall/TC-PLT-07.md) | Hög | 🖐️ |
 | [TC-PLT-08](testfall/TC-PLT-08.md) | [Globens etiketter syns inte igenom arket](testfall/TC-PLT-08.md) | Hög | 🤖 |
+
+## Sök plats
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-SOK-01](testfall/TC-SOK-01.md) | [Sök upp en ort som inte finns på globen](testfall/TC-SOK-01.md) | Hög | 🤖 |
+| [TC-SOK-02](testfall/TC-SOK-02.md) | [Orter med samma namn går att skilja åt](testfall/TC-SOK-02.md) | Medel | 🤖 |
+| [TC-SOK-03](testfall/TC-SOK-03.md) | [Sök utan nät](testfall/TC-SOK-03.md) | Hög | 🤖 |
+| [TC-SOK-04](testfall/TC-SOK-04.md) | [Senaste sökningar](testfall/TC-SOK-04.md) | Medel | 🤖 |
+| [TC-SOK-05](testfall/TC-SOK-05.md) | [Sökningen frågar servern sparsamt](testfall/TC-SOK-05.md) | Medel | 🤖 |
+| [TC-SOK-06](testfall/TC-SOK-06.md) | [Okänd ort och stäng](testfall/TC-SOK-06.md) | Låg | 🤖 |
+| [TC-SOK-07](testfall/TC-SOK-07.md) | [Toppen får plats på små telefoner](testfall/TC-SOK-07.md) | Medel | 🤖 |
 
 ## Lager
 

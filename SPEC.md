@@ -67,6 +67,14 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Uppdateras när globen ritas om (minst var 5:e minut), så gränsen flyttar sig med tiden.
 - Månknappen uppe till höger slår av och på. Valet sparas (`vaderglob-dagnatt`), på som standard.
 
+### 4.6 Sök plats (klar)
+- Förstoringsglaset uppe till höger öppnar en sökruta (`sok.js`, `GlobSok`). Tryck på en träff så flyger globen dit och arket öppnas med ortens eget namn.
+- Globens städer söks direkt i telefonen (utan hänsyn till accenter) och fungerar utan nät.
+- Från två tecken frågas även Open-Meteos platssökning (`geocoding-api.open-meteo.com`, `language=sv`, högst 8 träffar), 350 ms efter senaste tangenttrycket. Under spärr frågas den inte.
+- Träffarna visar område och land, så att orter med samma namn går att skilja åt. Samma ort från båda källorna visas en gång.
+- Sök-knappen på tangentbordet väljer första träffen. De 5 senaste valda orterna sparas (`vaderglob-sok`) och visas när fältet är tomt.
+- Rubriken krymper på smala telefoner så att de fyra knapparna får plats.
+
 ## 5. Lagring och offline
 - Väderfilen sparas i `localStorage` (`vaderglob-fil`), direkthämtad reservdata i `vaderglob-data` (färsk i 60 minuter).
 - Appen tittar efter ny timme/ny fil var 5:e minut och när den visas igen.

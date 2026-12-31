@@ -5,6 +5,7 @@ window.GlobConfig = {
   FIL_MIN: 15,            // hämta filen igen om den hämtades för mer än så här många minuter sedan
   // Reserv: fråga Open-Meteo direkt om filen saknas eller är för gammal
   API: 'https://api.open-meteo.com/v1/forecast',
+  SOK_API: 'https://geocoding-api.open-meteo.com/v1/search', // platssökning (förstoringsglaset)
   GRID_STEG: 20,          // reserv: 9 × 18 = 162 punkter + 35 städer = 197 platser per direkthämtning
   BATCH: 100,             // antal koordinater per anrop till Open-Meteo
   CACHE_MIN: 60,          // så länge direkthämtad data räknas som färsk

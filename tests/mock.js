@@ -58,6 +58,12 @@ function fejkFil(forskjutning, timmarBakat) {
   };
 }
 
+const ORTER = [
+  { name: 'Uppsala', latitude: 59.85882, longitude: 17.63889, country_code: 'SE', country: 'Sverige', admin1: 'Uppsala län' },
+  { name: 'Paris', latitude: 48.85341, longitude: 2.3488, country_code: 'FR', country: 'Frankrike', admin1: 'Île-de-France' },
+  { name: 'Paris', latitude: 33.66094, longitude: -95.55551, country_code: 'US', country: 'USA', admin1: 'Texas' }
+];
+
 async function mocka(page) {
   const api = {
     anrop: 0,          // antal anrop till Open-Meteo
@@ -65,6 +71,7 @@ async function mocka(page) {
     forskjutning: 0,   // ändra för att se att ny data visas
     platser: 0,        // antal platser som efterfrågats (Open-Meteo räknar varje plats som ett anrop)
     orsak429: 'Minutely API request limit exceeded. Please try again in one minute.',
+    sokningar: [],     // söktexter som skickats till platssökningen
     filAnrop: 0,       // antal hämtningar av vader.json
     filNere: false,    // true = väderfilen går inte att hämta
     filTimmarBakat: 0  // flytta filens timmar bakåt, t.ex. 12 = filen är för gammal
@@ -75,6 +82,15 @@ async function mocka(page) {
     if (api.filNere || api.nere) return route.fulfill({ status: 404, body: '404: Not Found' });
     await route.fulfill({ json: fejkFil(api.forskjutning, api.filTimmarBakat) });
   });
+  // Platssökningen. Precis som riktiga tjänsten saknas "results" när inget hittas.
+  await page.route('https://geocoding-api.open-meteo.com/**', async (route) => {
+    const namn = new URL(route.request().url()).searchParams.get('name').toLowerCase();
+    api.sokningar.push(namn);
+    if (api.nere) return route.fulfill({ status: 503, body: 'nere' });
+    const results = ORTER.filter((o) => o.name.toLowerCase().startsWith(namn));
+    await route.fulfill({ json: results.length ? { results, generationtime_ms: 0.5 } : { generationtime_ms: 0.5 } });
+  });
+
   const GRANS_PER_MINUT = 600;
 
   await page.route('https://api.open-meteo.com/**', async (route) => {

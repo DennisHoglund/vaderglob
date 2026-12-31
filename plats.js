@@ -165,10 +165,17 @@ window.GlobPlats = (function () {
     return visaPlats(lat, lon);
   }
 
-  async function visaPlats(lat, lon) {
+  // Från sökningen: ort = { namn, omrade, lat, lon }. Ortens eget namn visas, inte närmaste stad på globen.
+  function oppnaOrt(ort) {
+    lista = null;
+    window.GlobVy.flygTill(ort.lat, ort.lon, true);
+    return visaPlats(ort.lat, ort.lon, { namn: ort.namn, under: ort.omrade || koordinater(ort.lat, ort.lon) });
+  }
+
+  async function visaPlats(lat, lon, rubrik) {
     ritaBladdra();
     const nr = ++senaste;
-    const n = namnge(lat, lon);
+    const n = rubrik || namnge(lat, lon);
     $('#plats-namn').textContent = n.namn;
     $('#plats-under').textContent = n.under;
     $('#plats-kalla').textContent = '';
@@ -217,5 +224,5 @@ window.GlobPlats = (function () {
     window.GlobVy.vidKlick((lat, lon) => oppna(lat, lon));
   }
 
-  return { init, oppna, oppnaLista, stang, namnge };
+  return { init, oppna, oppnaLista, oppnaOrt, stang, namnge };
 })();

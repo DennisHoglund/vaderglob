@@ -1,5 +1,5 @@
 // Höj versionen vid varje deploy så att telefonen hämtar nya filer.
-const CACHE = 'vaderglob-v10';
+const CACHE = 'vaderglob-v11';
 
 const SHELL = [
   './',
@@ -11,6 +11,7 @@ const SHELL = [
   './data.js',
   './glob.js',
   './plats.js',
+  './sok.js',
   './app.js',
   './manifest.webmanifest',
   './icons/icon.svg',
