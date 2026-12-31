@@ -68,10 +68,12 @@ button { font: inherit; color: inherit; }
            calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 20px);
 }
 
-.topp { display: flex; justify-content: space-between; align-items: flex-start; }
+.topp { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.topp > div:first-child { min-width: 0; }
 .etikettrad { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--text2); }
-/* Rubriken krymper på smala telefoner så att de fyra knapparna får plats */
-h1 { margin: 4px 0 0; white-space: nowrap; font-size: clamp(17px, calc((100vw - 246px) / 7.2), 28px); font-weight: 700; letter-spacing: -0.5px; }
+/* Rubriken krymper på smala telefoner så att de fyra knapparna får plats.
+   Med ett bredare reservtypsnitt (inget nät första gången) bryts den i stället på två rader. */
+h1 { margin: 4px 0 0; line-height: 1.15; font-size: clamp(17px, calc((100vw - 246px) / 7.5), 28px); font-weight: 700; letter-spacing: -0.5px; }
 .knappar { display: flex; gap: 6px; flex: none; }
 .rund {
   width: 44px; height: 44px; border-radius: 22px;

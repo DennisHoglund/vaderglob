@@ -94,7 +94,9 @@ test.describe('Sök plats', () => {
   test('rubriken och knapparna får plats på en smal skärm', {
     annotation: { type: 'testfall', description: 'TC-SOK-07' }
   }, async ({ appen: page }) => {
-    for (const width of [360, 375, 390, 440]) {
+    // Både med ett smalt typsnitt och ett brett (som reservtypsnittet i CI)
+    for (const [width, typsnitt] of [[360, 'monospace'], [360, 'sans-serif'], [375, 'monospace'], [390, 'sans-serif'], [440, 'monospace']]) {
+      await page.locator('h1').evaluate((e, t) => { e.style.fontFamily = t; }, typsnitt);
       await page.setViewportSize({ width, height: 800 });
       const h = await page.locator('h1').evaluate((e) => {
         const r = document.createRange();
