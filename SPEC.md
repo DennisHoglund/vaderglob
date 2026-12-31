@@ -28,7 +28,8 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - 142 städer över hela världen (`config.js`, ordningen är prioritet; svenska och nordiska städer först).
 - Alla städer blir etiketter, men `GlobVy` visar bara de som ligger på globens framsida och inte krockar med en etikett som redan visas (högst 40). Stockholm och ytterligheterna för valt lager går först. Zoomar man in får fler plats. Uppdateras när globen rör sig (högst var 120:e ms).
 - Tryck på en etikett öppnar arket för staden.
-- Kort med kallast och varmast just nu. Tryck på ett kort så vrids globen dit.
+- Kort med kallast och varmast just nu. Tryck på ett kort så flyger globen dit och arket öppnas. En pil visar att kortet går att trycka på.
+- Delar flera orter på värdet (avrundat, som på kortet) visas en ort och ”+N till”. Exakt värde avgör ordningen, sedan ordningen i `config.js`. I arket bläddrar man mellan orterna med pilar (”Varmast just nu · 1 av 4”), ett anrop med en plats per tryck. Gäller alla lager.
 - Statusrad med tid för senaste hämtning.
 - Saknas WebGL visas ett meddelande och siffrorna fungerar ändå.
 
@@ -42,7 +43,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Format (`v: 1`): `skapad`, `steg`, `timmar` (ms), `lats`, `lons`, `grid.{temp,vind,vindr,regn}[timme][lat*nLon+lon]`, `stader[{namn,lat,lon,temp[],vind[],vindr[],regn[]}]`.
 
 ### 4.3 Tryck på plats (steg 3 – klar)
-- Tryck var som helst på globen (land eller hav), eller på kallast/varmast-korten → vit nål på platsen och ett ark glider upp (`plats.js`, `GlobPlats`).
+- Tryck var som helst på globen (land eller hav), eller på kallast/varmast-korten → vit nål med pulserande ring på platsen och ett ark glider upp (`plats.js`, `GlobPlats`).
 - Rubrik: närmaste stad om den ligger inom 150 km, annars koordinaterna (N/S, Ö/V) och ”Närmast: stad (km)”.
 - Arket visar temperatur, väderbeskrivning (WMO-kod på svenska), känns som, lokal tid, vind (m/s + riktning), nederbörd senaste timmen, luftfuktighet och 6 kommande timmar i platsens lokala tid med färgstapel.
 - Först visas värden ur väderfilen direkt (interpolerade, fungerar offline). Sedan hämtas detaljer för just platsen från Open-Meteo: **ett anrop med en plats per tryck** (`timezone=auto`).
@@ -57,7 +58,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
   - Vind (m/s): 0 mörkt blågrått, 3 blått, 6 turkos, 10 gult, 15 orange, 20 rött, 28 lila.
   - Nederbörd (mm senaste timmen): 0 neutralt grått, 0,1 ljusblått, 0,5 blått, 2 mörkblått, 5 lila, 10 rosa. Skalan under globen visas med jämnt fördelade stopp.
 - Skalan under globen byggs från färgskalan (`GlobFarg.legend`).
-- Rutorna: Vind → Lugnast/Blåsigast just nu. Nederbörd → antal städer med nederbörd (≥ 0,1 mm) och Mest nederbörd. Tryck öppnar arket för platsen.
+- Rutorna: Vind → Lugnast/Blåsigast just nu. Nederbörd → antal städer med nederbörd (≥ 0,1 mm) och Mest nederbörd. Tryck öppnar arket för platsen. Rutan med antal städer går inte att trycka på.
 - Etiketter på globen: Stockholm + ytterligheterna för valt lager.
 
 ### 4.5 Dag och natt (klar)

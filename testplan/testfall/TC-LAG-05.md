@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L61) – *färgskalorna skiljer lugnt från storm och uppehåll från skyfall* |
+| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L62) – *färgskalorna skiljer lugnt från storm och uppehåll från skyfall* |
 
 ## Steg
 

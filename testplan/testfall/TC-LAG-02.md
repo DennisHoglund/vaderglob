@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L22) – *nederbörd-fliken visar var det regnar och var det regnar mest* |
+| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L23) – *nederbörd-fliken visar var det regnar och var det regnar mest* |
 
 ## Steg
 

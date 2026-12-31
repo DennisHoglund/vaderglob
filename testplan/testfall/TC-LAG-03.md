@@ -8,7 +8,7 @@
 | **Prioritet** | Låg |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L37) – *valt lager finns kvar efter omstart* |
+| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L38) – *valt lager finns kvar efter omstart* |
 
 ## Steg
 

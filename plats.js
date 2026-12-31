@@ -137,7 +137,36 @@ window.GlobPlats = (function () {
 
   let senaste = 0;
 
-  async function oppna(lat, lon) {
+  // Bläddring mellan orter med samma värde: { orter, i, rubrik }, eller null
+  let lista = null;
+
+  function ritaBladdra() {
+    const flera = !!lista && lista.orter.length > 1;
+    $('#plats-bladdra').hidden = !flera;
+    $('#plats-antal').textContent = flera ? lista.rubrik + ' · ' + (lista.i + 1) + ' av ' + lista.orter.length : '';
+  }
+
+  function visaOrt(i) {
+    const n = lista.orter.length;
+    lista.i = (i + n) % n;
+    const o = lista.orter[lista.i];
+    window.GlobVy.flygTill(o.lat, o.lon, true);
+    return visaPlats(o.lat, o.lon);
+  }
+
+  // Från korten: flyg till första orten, bläddra till de andra med pilarna
+  function oppnaLista(orter, rubrik) {
+    lista = { orter, i: 0, rubrik };
+    return visaOrt(0);
+  }
+
+  function oppna(lat, lon) {
+    lista = null;
+    return visaPlats(lat, lon);
+  }
+
+  async function visaPlats(lat, lon) {
+    ritaBladdra();
     const nr = ++senaste;
     const n = namnge(lat, lon);
     $('#plats-namn').textContent = n.namn;
@@ -183,8 +212,10 @@ window.GlobPlats = (function () {
 
   function init() {
     $('#plats-stang').addEventListener('click', stang);
+    $('#plats-forra').addEventListener('click', () => { if (lista) visaOrt(lista.i - 1); });
+    $('#plats-nasta').addEventListener('click', () => { if (lista) visaOrt(lista.i + 1); });
     window.GlobVy.vidKlick((lat, lon) => oppna(lat, lon));
   }
 
-  return { init, oppna, stang, namnge };
+  return { init, oppna, oppnaLista, stang, namnge };
 })();

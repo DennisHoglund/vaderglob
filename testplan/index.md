@@ -5,8 +5,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 38 |
-| **Automatiserade** | 32 (körs på iPhone/WebKit och Android/Chromium) |
+| **Testfall** | 41 |
+| **Automatiserade** | 35 (körs på iPhone/WebKit och Android/Chromium) |
 | **Manuella** | 6 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -77,6 +77,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-LAG-03](testfall/TC-LAG-03.md) | [Valt lager finns kvar efter omstart](testfall/TC-LAG-03.md) | Låg | 🤖 |
 | [TC-LAG-04](testfall/TC-LAG-04.md) | [Utan väderfilen går bara temperatur att välja](testfall/TC-LAG-04.md) | Medel | 🤖 |
 | [TC-LAG-05](testfall/TC-LAG-05.md) | [Färgskalorna för vind och nederbörd](testfall/TC-LAG-05.md) | Medel | 🤖 |
+| [TC-LAG-06](testfall/TC-LAG-06.md) | [Bläddra mellan orter med samma värde](testfall/TC-LAG-06.md) | Hög | 🤖 |
+| [TC-LAG-07](testfall/TC-LAG-07.md) | [Kort utan ort går inte att trycka på](testfall/TC-LAG-07.md) | Låg | 🤖 |
 
 ## Dag och natt
 

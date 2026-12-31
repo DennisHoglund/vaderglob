@@ -1,4 +1,5 @@
 const { test, expect, bild } = require('./hjalp');
+const { fejkFil } = require('./mock');
 
 test.describe('Lager', () => {
   test('vind-fliken färgar globen efter vind och visar lugnast och blåsigast', {
@@ -74,5 +75,48 @@ test.describe('Lager', () => {
     expect(Math.max(...f.torrt) - Math.min(...f.torrt)).toBeLessThan(30); // torrt är grått
     expect(f.skyfall[2]).toBeGreaterThan(150);                        // skyfall lila/rosa
     expect(f.ljusDugg).toBeGreaterThan(f.ljusTorrt + 40);             // duggregn syns mot torrt
+  });
+
+  test('orter med samma värde går att bläddra mellan', {
+    annotation: { type: 'testfall', description: 'TC-LAG-06' }
+  }, async ({ appen: page, api }) => {
+    // Orter nära ekvatorn visar alla 0 m/s i mocken. Quito har lägst exakt värde.
+    const antal = fejkFil(0, 0).stader.filter((s) => Math.round(s.vind[1]) === 0).length;
+    expect(antal).toBeGreaterThan(2);
+    await expect(page.locator('#varmast-fler')).toBeHidden(); // ensam varmast
+    await page.getByRole('tab', { name: 'Vind' }).click();
+    await expect(page.locator('#kallast-namn')).toHaveText('Quito');
+    await expect(page.locator('#kallast-fler')).toHaveText('+' + (antal - 1) + ' till');
+    await bild(page, 'Flera orter är lugnast');
+
+    await page.locator('#kallast').click();
+    const namn = page.locator('#plats-namn');
+    const raknare = page.locator('#plats-antal');
+    await expect(namn).toHaveText('Quito');
+    await expect(raknare).toHaveText('Lugnast just nu · 1 av ' + antal);
+    await page.getByRole('button', { name: 'Nästa ort' }).click();
+    await expect(namn).not.toHaveText('Quito');
+    await expect(raknare).toHaveText('Lugnast just nu · 2 av ' + antal);
+    await bild(page, 'Nästa ort med samma värde');
+    await page.getByRole('button', { name: 'Föregående ort' }).click();
+    await expect(namn).toHaveText('Quito');
+    await page.getByRole('button', { name: 'Föregående ort' }).click(); // runt till sista
+    await expect(raknare).toHaveText('Lugnast just nu · ' + antal + ' av ' + antal);
+    await expect.poll(() => api.platser).toBe(4); // en plats per tryck
+
+    // Tryck på en vanlig plats: ingen bläddring
+    await page.evaluate(() => window.GlobPlats.oppna(59.33, 18.07));
+    await expect(page.locator('#plats-bladdra')).toBeHidden();
+  });
+
+  test('kortet med antal städer går inte att trycka på', {
+    annotation: { type: 'testfall', description: 'TC-LAG-07' }
+  }, async ({ appen: page }) => {
+    await expect(page.locator('#kallast')).toBeEnabled();
+    await expect(page.locator('#kallast .pil')).toBeVisible();
+    await page.getByRole('tab', { name: 'Nederbörd' }).click();
+    await expect(page.locator('#kallast')).toBeDisabled();
+    await expect(page.locator('#kallast .pil')).toBeHidden();
+    await expect(page.locator('#varmast .pil')).toBeVisible();
   });
 });

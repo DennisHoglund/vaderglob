@@ -50,15 +50,15 @@
     </div>
 
     <div class="kort2">
-      <button id="kallast" class="kort" type="button">
-        <span id="kallast-rubrik" class="liten">Kallast just nu</span>
+      <button id="kallast" class="kort" type="button" disabled>
+        <span class="kort-topp"><span id="kallast-rubrik" class="liten">Kallast just nu</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span>
         <span id="kallast-temp" class="stor kall">–</span>
-        <span id="kallast-namn" class="plats">&nbsp;</span>
+        <span class="kort-ort"><span id="kallast-namn" class="plats">&nbsp;</span><span id="kallast-fler" class="fler" hidden></span></span>
       </button>
-      <button id="varmast" class="kort" type="button">
-        <span id="varmast-rubrik" class="liten">Varmast just nu</span>
+      <button id="varmast" class="kort" type="button" disabled>
+        <span class="kort-topp"><span id="varmast-rubrik" class="liten">Varmast just nu</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span>
         <span id="varmast-temp" class="stor varm">–</span>
-        <span id="varmast-namn" class="plats">&nbsp;</span>
+        <span class="kort-ort"><span id="varmast-namn" class="plats">&nbsp;</span><span id="varmast-fler" class="fler" hidden></span></span>
       </button>
     </div>
 
@@ -74,6 +74,15 @@
       </div>
       <button id="plats-stang" class="rund" type="button" aria-label="Stäng">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div id="plats-bladdra" class="bladdra" role="group" aria-label="Orter med samma värde" hidden>
+      <button id="plats-forra" class="rund" type="button" aria-label="Föregående ort">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </button>
+      <span id="plats-antal" class="liten" aria-live="polite"></span>
+      <button id="plats-nasta" class="rund" type="button" aria-label="Nästa ort">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
       </button>
     </div>
     <div class="ark-temp">

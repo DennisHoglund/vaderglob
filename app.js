@@ -37,17 +37,27 @@
     document.body.dataset.dagnatt = dagNatt ? 'pa' : 'av';
   }
 
-  function oppnaStad(s) {
-    return () => { window.GlobVy.flygTill(s.lat, s.lon, true); window.GlobPlats.oppna(s.lat, s.lon); };
+  // Alla orter som visar samma värde som ytterligheten (avrundat, som på kortet).
+  // Exakt värde avgör ordningen, vid helt lika värden städernas ordning i config.js.
+  function delar(orter, ytter, falt, l) {
+    const text = F.format(ytter[falt], l);
+    const skillnad = (s) => Math.abs(s[falt] - ytter[falt]);
+    return orter.filter((s) => F.format(s[falt], l) === text).sort((a, b) => skillnad(a) - skillnad(b));
   }
 
-  function sattKort(id, rubrik, varde, namn, klass, stad) {
+  // orter: de som delar på värdet. Tomt = kortet går inte att trycka på.
+  function sattKort(id, rubrik, varde, namn, klass, orter) {
     $('#' + id + '-rubrik').textContent = rubrik;
     const v = $('#' + id + '-temp');
     v.textContent = varde;
     v.className = 'stor ' + klass;
     $('#' + id + '-namn').textContent = namn;
-    $('#' + id).onclick = stad ? oppnaStad(stad) : null;
+    const fler = $('#' + id + '-fler');
+    fler.hidden = orter.length < 2;
+    fler.textContent = orter.length < 2 ? '' : '+' + (orter.length - 1) + ' till';
+    const kort = $('#' + id);
+    kort.disabled = !orter.length;
+    kort.onclick = orter.length ? () => window.GlobPlats.oppnaLista(orter, rubrik) : null;
   }
 
   function ritaLegend(l) {
@@ -88,15 +98,15 @@
 
     if (min && max) {
       if (l === 'temp') {
-        sattKort('kallast', 'Kallast just nu', F.format(min.t, l), min.namn, 'kall', min);
-        sattKort('varmast', 'Varmast just nu', F.format(max.t, l), max.namn, 'varm', max);
+        sattKort('kallast', 'Kallast just nu', F.format(min.t, l), min.namn, 'kall', delar(med, min, falt, l));
+        sattKort('varmast', 'Varmast just nu', F.format(max.t, l), max.namn, 'varm', delar(med, max, falt, l));
       } else if (l === 'vind') {
-        sattKort('kallast', 'Lugnast just nu', F.format(min.vind, l), min.namn, 'neutral', min);
-        sattKort('varmast', 'Blåsigast just nu', F.format(max.vind, l), max.namn, 'neutral', max);
+        sattKort('kallast', 'Lugnast just nu', F.format(min.vind, l), min.namn, 'neutral', delar(med, min, falt, l));
+        sattKort('varmast', 'Blåsigast just nu', F.format(max.vind, l), max.namn, 'neutral', delar(med, max, falt, l));
       } else {
         const regnar = med.filter((s) => s.regn >= 0.1).length;
-        sattKort('kallast', 'Nederbörd just nu', regnar + ' av ' + med.length, 'städer', 'neutral', null);
-        sattKort('varmast', 'Mest nederbörd', F.format(max.regn, l), max.regn >= 0.1 ? max.namn : 'Uppehåll överallt', 'neutral', max.regn >= 0.1 ? max : null);
+        sattKort('kallast', 'Nederbörd just nu', regnar + ' av ' + med.length, 'städer', 'neutral', []);
+        sattKort('varmast', 'Mest nederbörd', F.format(max.regn, l), max.regn >= 0.1 ? max.namn : 'Uppehåll överallt', 'neutral', max.regn >= 0.1 ? delar(med, max, falt, l) : []);
       }
     }
 

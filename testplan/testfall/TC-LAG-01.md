@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L4) – *vind-fliken färgar globen efter vind och visar lugnast och blåsigast* |
+| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L5) – *vind-fliken färgar globen efter vind och visar lugnast och blåsigast* |
 
 ## Steg
 

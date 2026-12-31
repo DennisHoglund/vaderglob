@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L50) – *utan väderfilen går bara temperatur att välja* |
+| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L51) – *utan väderfilen går bara temperatur att välja* |
 
 ## Steg
 
