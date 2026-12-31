@@ -19,6 +19,9 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 ## 4. Funktioner
 ### 4.1 Globen (steg 1 – klar)
 - 3D-glob som snurrar långsamt av sig själv och slutar när man rör den. Dra för att snurra, nyp för att zooma.
+- Nypning zoomar rakt in (`zoomToCursor` av) mellan 0,08 och 5 globradiers höjd. Ett finger som ligger kvar efter en nypning vrider inte globen, och en pågående flygning avbryts när man tar i globen.
+- Etiketterna har `pointer-events: none`: annars missar globen fingrar som hamnar på dem och vrids i stället för att zooma. `glob.js` avgör själv om ett tryck träffade en etikett.
+- När man väljer en ort flyger globen till höjden 0,6 (eller behåller zoomen om man redan är närmare).
 - Vädret kommer från väderfilen (se 4.2): rutnät var 10:e grad (18 × 36 = 648 punkter) plus 142 städer.
 - Reserv om filen saknas eller är för gammal: appen frågar Open-Meteo direkt med rutnät var 20:e grad (9 × 18 = 162 punkter) + 142 städer = 304 platser, i anrop om 100 koordinater.
 - Open-Meteos gratisnivå räknar **varje plats som ett anrop**: högst 600 per minut, 5 000 per timme och 10 000 per dag (per IP). Därför bara en hämtning åt gången och uppdatera-knappen hämtar bara om datan är äldre än en minut.

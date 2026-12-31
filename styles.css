@@ -106,7 +106,7 @@ h1 { margin: 4px 0 0; line-height: 1.15; font-size: clamp(17px, calc((100vw - 24
   background: var(--etikett-bg); border: 1px solid var(--kant);
   border-radius: 10px; padding: 4px 8px;
   transform: translate(-6px, -50%);
-  white-space: nowrap; pointer-events: auto; cursor: pointer;
+  white-space: nowrap; pointer-events: none; /* se kopplaFingrar i glob.js */
   padding: 3px 7px; gap: 5px;
 }
 .etikett.viktig { padding: 4px 8px; gap: 6px; border-color: var(--text2); }

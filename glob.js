@@ -2,6 +2,10 @@
 window.GlobVy = (function () {
   const C = window.GlobConfig;
   const LAND = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
+  // Kamerans höjd över ytan, i globradier
+  const MIN_HOJD = 0.08;
+  const MAX_HOJD = 5;
+  const ORT_HOJD = 0.6;    // så nära flyger globen när man väljer en ort
   let glob = null;
   let el = null;
   let etiketter = [];
@@ -51,8 +55,6 @@ window.GlobVy = (function () {
           e.innerHTML = '<span class="prick"></span><span class="namn">' + esc(d.namn) + '</span>' +
             '<span class="temp"' + (d.farg ? ' style="color:' + d.farg + '"' : '') + '>' + esc(d.text) + '</span>';
           e.style.visibility = 'hidden'; // rensa() bestämmer vilka som syns
-          // Tryck på en etikett öppnar vädret där
-          e.addEventListener('click', (ev) => { ev.stopPropagation(); if (vidKlick) vidKlick(d.lat, d.lon); });
           d.el = e;
           schemalagRensa();
           return e;
@@ -66,6 +68,10 @@ window.GlobVy = (function () {
       ctl.autoRotate = true;
       ctl.autoRotateSpeed = 0.35;
       ctl.enableDamping = true;
+      ctl.zoomToCursor = false;   // zooma rakt in, annars glider globen i sidled när man nyper
+      ctl.minDistance = glob.getGlobeRadius() * (1 + MIN_HOJD);
+      ctl.maxDistance = glob.getGlobeRadius() * (1 + MAX_HOJD);
+      kopplaFingrar(ctl);
       // Sluta snurra av sig själv när man rör globen
       el.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { passive: true });
 
@@ -139,7 +145,59 @@ window.GlobVy = (function () {
     }
   }
 
+  // ---------- Fingrar ----------
+  // Etiketterna tar inte emot tryck själva (pointer-events: none). Annars missar globen fingrar som
+  // hamnar på en etikett, och en nypning tolkas som ett drag med ett finger: globen vrids i stället för att zooma.
+  const fingrar = new Set();
+  let nyper = false;            // sant från andra fingret tills alla har lyfts
+  let tryck = null;             // { x, y, tid } för ett möjligt tryck med ett finger
+  let etikettTryckt = 0;
+  let flygerTill = 0;           // klockslag när pågående flygning är framme
+
+  function etikettVid(x, y) {
+    return etiketter.find((d) => {
+      if (!d.el || d.el.dataset.syns !== 'ja') return false;
+      const r = d.el.getBoundingClientRect();
+      return x >= r.left && x <= r.right && y >= r.top - 6 && y <= r.bottom + 6;
+    });
+  }
+
+  function kopplaFingrar(ctl) {
+    // globe.gl räknar om farten vid varje rörelse. Efter en nypning ska ett kvarvarande finger inte vrida globen.
+    const stoppaVridning = () => { if (nyper) ctl.rotateSpeed = 0; };
+    ctl.addEventListener('change', stoppaVridning);
+
+    el.addEventListener('pointerdown', (e) => {
+      fingrar.add(e.pointerId);
+      // Avbryt en pågående flygning, annars drar den och fingrarna åt olika håll
+      if (Date.now() < flygerTill) { flygerTill = 0; glob.pointOfView(glob.pointOfView(), 0); }
+      if (fingrar.size === 1) {
+        tryck = { x: e.clientX, y: e.clientY, tid: Date.now() };
+      } else {
+        tryck = null;
+        nyper = true;
+        stoppaVridning();
+      }
+    }, { capture: true, passive: true });
+
+    const upp = (e) => {
+      if (!fingrar.delete(e.pointerId)) return;
+      const t = tryck;
+      tryck = null;
+      if (!fingrar.size && nyper) {
+        nyper = false;
+        ctl.rotateSpeed = glob.pointOfView().altitude * 0.3; // samma som globe.gl
+      }
+      if (!t || e.type !== 'pointerup' || Date.now() - t.tid > 600 || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
+      const d = etikettVid(e.clientX, e.clientY);
+      if (d && vidKlick) { etikettTryckt = Date.now(); vidKlick(d.lat, d.lon); }
+    };
+    window.addEventListener('pointerup', upp, true);
+    window.addEventListener('pointercancel', upp, true);
+  }
+
   function klick(p) {
+    if (Date.now() - etikettTryckt < 400) return; // trycket gällde etiketten, inte globen under den
     if (p && typeof p.lat === 'number' && vidKlick) vidKlick(p.lat, p.lng);
   }
 
@@ -167,7 +225,10 @@ window.GlobVy = (function () {
   function flygTill(lat, lon, forskjut) {
     if (!glob) return;
     glob.controls().autoRotate = false;
-    glob.pointOfView({ lat: Math.max(-85, lat - (forskjut ? 18 : 0)), lng: lon, altitude: 1.8 }, 1200);
+    // Är man redan närmare behålls zoomen
+    const hojd = Math.min(ORT_HOJD, Math.max(0.15, glob.pointOfView().altitude));
+    glob.pointOfView({ lat: Math.max(-85, lat - (forskjut ? 10 * hojd : 0)), lng: lon, altitude: hojd }, 1200);
+    flygerTill = Date.now() + 1200;
     setTimeout(schemalagRensa, 1250);
   }
 
@@ -175,5 +236,5 @@ window.GlobVy = (function () {
   function pausa() { if (glob) glob.pauseAnimation(); }
   function fortsatt() { if (glob) { glob.resumeAnimation(); schemalagRensa(); } }
 
-  return { init, visa, flygTill, markera, pausa, fortsatt, finns: () => !!glob, vidKlick: (fn) => { vidKlick = fn; } };
+  return { init, visa, flygTill, markera, pausa, fortsatt, finns: () => !!glob, vy: () => (glob ? glob.pointOfView() : null), vidKlick: (fn) => { vidKlick = fn; } };
 })();

@@ -5,8 +5,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 48 |
-| **Automatiserade** | 42 (körs på iPhone/WebKit och Android/Chromium) |
+| **Testfall** | 50 |
+| **Automatiserade** | 44 (körs på iPhone/WebKit och Android/Chromium) |
 | **Manuella** | 6 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -27,6 +27,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-GLB-08](testfall/TC-GLB-08.md) | [För många anrop ger tydligt meddelande](testfall/TC-GLB-08.md) | Medel | 🤖 |
 | [TC-GLB-09](testfall/TC-GLB-09.md) | [Efter för många anrop väntar appen innan den frågar igen](testfall/TC-GLB-09.md) | Hög | 🤖 |
 | [TC-GLB-10](testfall/TC-GLB-10.md) | [Fler städer syns när man zoomar in](testfall/TC-GLB-10.md) | Medel | 🖐️ |
+| [TC-GLB-11](testfall/TC-GLB-11.md) | [Nyp för att zooma utan att globen vrids](testfall/TC-GLB-11.md) | Hög | 🤖 |
+| [TC-GLB-12](testfall/TC-GLB-12.md) | [Tryck på etikett och flyg nära](testfall/TC-GLB-12.md) | Hög | 🤖 |
 
 ## Offline
 
