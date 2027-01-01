@@ -1,8 +1,9 @@
 // Hämtar världens väder från Open-Meteo och skriver vader.json som appen läser.
-// Körs av GitHub Actions (.github/workflows/vader.yml) var tredje timme.
+// Körs av GitHub Actions (.github/workflows/vader.yml) varje timme, men hämtar bara när filen har
+// blivit gammal (flaggan --vid-behov). GitHub hoppar över många schemalagda körningar.
 //
 // Open-Meteo räknar varje plats som ett anrop: högst 600/minut, 5 000/timme, 10 000/dygn.
-// En körning = 648 rutnätspunkter + städerna. Var tredje timme → under 6 000 per dygn.
+// En körning = 648 rutnätspunkter + 142 städer = 790. Minst 170 minuter emellan → högst 6 700 per dygn.
 // Mellan omgångarna väntar skriptet så att minutgränsen aldrig nås.
 //
 // Kör lokalt: node scripts/hamta-vader.js ut/vader.json
@@ -15,7 +16,9 @@ const BATCH = 100;            // platser per anrop
 const PER_MINUT = 500;        // vår egen gräns per minut (Open-Meteo tillåter 600)
 const FORSOK = 3;             // försök per omgång vid nätverksfel, 5xx eller 429
 const TIMMAR_BAKAT = 1;
-const TIMMAR_FRAMAT = 8;      // räcker även om GitHub startar körningen sent
+const TIMMAR_FRAMAT = 48;     // räcker även om GitHub eller Open-Meteo krånglar ett helt dygn
+const MIN_ALDER_MIN = 170;    // --vid-behov: hämta inte igen förrän filen är så här gammal
+const LARMA_EFTER_H = 24;     // --vid-behov: låt körningen bli röd först när filen är så här gammal
 const VARIABLER = ['temperature_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation'];
 
 function stader() {
@@ -140,13 +143,48 @@ async function hamta({ fetch = global.fetch, vanta = (ms) => new Promise((r) => 
   };
 }
 
-module.exports = { hamta, rutnat, STEG, PER_MINUT };
+// När skapades filen som ligger publicerad? null om den inte går att läsa.
+async function publiceradSkapad(fetch = global.fetch) {
+  try {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'config.js'), 'utf8');
+    const window = {};
+    new Function('window', src)(window);
+    const res = await fetch(window.GlobConfig.DATA_URL);
+    if (!res.ok) return null;
+    const fil = await res.json();
+    // En äldre fil med kortare prognos byts ut direkt
+    if (!fil.timmar || fil.timmar.length < TIMMAR_FRAMAT) return null;
+    return fil.skapad || null;
+  } catch (e) { return null; }
+}
+
+const behovs = (skapad, nu) => !skapad || nu - skapad >= MIN_ALDER_MIN * 60000;
+
+module.exports = { hamta, rutnat, behovs, publiceradSkapad, STEG, PER_MINUT, TIMMAR_FRAMAT };
+
+async function kor() {
+  const arg = process.argv.slice(2);
+  const ut = arg.find((a) => !a.startsWith('--')) || 'ut/vader.json';
+  const skapad = arg.includes('--vid-behov') ? await publiceradSkapad() : null;
+  const alder = skapad ? Date.now() - skapad : Infinity;
+  if (!behovs(skapad, Date.now())) {
+    console.log(`Filen är ${Math.round(alder / 60000)} minuter gammal – ingen hämtning behövs.`);
+    return;
+  }
+  let data;
+  try {
+    data = await hamta();
+  } catch (e) {
+    if (alder >= LARMA_EFTER_H * 3600000) throw e;
+    // Filen räcker fortfarande. Nästa timme görs ett nytt försök, oftast från en annan IP-adress.
+    console.log(`::warning::${e.message.replace(/\s+/g, ' ')} Filen är ${Math.round(alder / 3600000)} h gammal och räcker än.`);
+    return;
+  }
+  fs.mkdirSync(path.dirname(ut), { recursive: true });
+  fs.writeFileSync(ut, JSON.stringify(data));
+  console.log(`Skrev ${ut}: ${data.lats.length * data.lons.length} punkter, ${data.stader.length} städer, ${data.timmar.length} timmar, ${Math.round(fs.statSync(ut).size / 1024)} kB`);
+}
 
 if (require.main === module) {
-  const ut = process.argv[2] || 'ut/vader.json';
-  hamta().then((data) => {
-    fs.mkdirSync(path.dirname(ut), { recursive: true });
-    fs.writeFileSync(ut, JSON.stringify(data));
-    console.log(`Skrev ${ut}: ${data.lats.length * data.lons.length} punkter, ${data.stader.length} städer, ${data.timmar.length} timmar, ${Math.round(fs.statSync(ut).size / 1024)} kB`);
-  }).catch((e) => { console.error('Misslyckades: ' + e.message); process.exit(1); });
+  kor().catch((e) => { console.error('Misslyckades: ' + e.message); process.exit(1); });
 }

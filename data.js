@@ -1,7 +1,7 @@
 // Väderdata till globen.
 //
-// 1. I första hand läses vader.json, som GitHub Actions hämtar från Open-Meteo var tredje timme
-//    (10° rutnät, några timmar framåt). Appen väljer själv timmen som gäller just nu, så globen
+// 1. I första hand läses vader.json, som GitHub Actions hämtar från Open-Meteo ungefär var tredje
+//    timme (10° rutnät, två dygn framåt). Appen väljer själv timmen som gäller just nu, så globen
 //    följer med timme för timme utan nya hämtningar.
 // 2. Saknas filen eller är den för gammal frågas Open-Meteo direkt (20° rutnät, 197 platser).
 //    Open-Meteo räknar varje plats som ett anrop: högst 600/minut, 5 000/timme, 10 000/dygn per IP.
@@ -155,11 +155,6 @@ window.GlobData = (function () {
     const maxFil = tvinga ? 60000 : C.FIL_MIN * 60000;
     if (filVy && filAlder < maxFil) return filVy;
 
-    // Sparad direktdata räcker
-    const d = las(DIREKT);
-    const maxDirekt = tvinga ? 60000 : C.CACHE_MIN * 60000;
-    if (!filVy && d && nu - d.tid < maxDirekt) return d;
-
     let felFil = null;
     try {
       const vy = franFil(await hamtaFil(), Date.now());
@@ -170,6 +165,13 @@ window.GlobData = (function () {
     // Filen gick inte att hämta men den sparade täcker timmen nu: visa den (med varning),
     // ingen anledning att belasta Open-Meteo.
     if (filVy) throw felFil;
+
+    // Sparad direktdata räcker. Filen provas alltid först (den kostar inga anrop), så att
+    // vind och nederbörd kommer tillbaka så fort filen är färsk igen.
+    const d = las(DIREKT);
+    const maxDirekt = tvinga ? 60000 : C.CACHE_MIN * 60000;
+    if (d && nu - d.tid < maxDirekt) return d;
+
     console.warn('Väderfilen kunde inte användas, frågar Open-Meteo direkt:', felFil.message);
     return hamtaDirekt();
   }

@@ -5,8 +5,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 50 |
-| **Automatiserade** | 44 (körs på iPhone/WebKit och Android/Chromium) |
+| **Testfall** | 51 |
+| **Automatiserade** | 45 (körs på iPhone/WebKit och Android/Chromium) |
 | **Manuella** | 6 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -56,6 +56,7 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-DAT-05](testfall/TC-DAT-05.md) | [Hämtskriptet håller sig under minutgränsen](testfall/TC-DAT-05.md) | Hög | 🤖 |
 | [TC-DAT-06](testfall/TC-DAT-06.md) | [GitHub hämtar väderdata var tredje timme](testfall/TC-DAT-06.md) | Hög | 🖐️ |
 | [TC-DAT-07](testfall/TC-DAT-07.md) | [Hämtskriptet tål nätverksfel och dygnsgränsen](testfall/TC-DAT-07.md) | Hög | 🤖 |
+| [TC-DAT-08](testfall/TC-DAT-08.md) | [Väderfilen räcker två dygn och hämtas bara vid behov](testfall/TC-DAT-08.md) | Hög | 🤖 |
 
 ## Tryck på plats
 

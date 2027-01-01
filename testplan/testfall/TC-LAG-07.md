@@ -8,7 +8,7 @@
 | **Prioritet** | Låg |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L112) – *kortet med antal städer går inte att trycka på* |
+| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L125) – *kortet med antal städer går inte att trycka på* |
 
 ## Steg
 

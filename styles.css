@@ -125,7 +125,7 @@ h1 { margin: 4px 0 0; line-height: 1.15; font-size: clamp(17px, calc((100vw - 24
   color: var(--text2); font-size: 15px;
 }
 .lager button.vald { background: var(--vald-bg); color: var(--vald-text); font-weight: 500; }
-.lager button:disabled { opacity: 0.55; }
+.lager button[aria-disabled="true"] { opacity: 0.55; }
 
 .skala { display: flex; flex-direction: column; gap: 6px; }
 .skalaband { height: 10px; border-radius: 5px; background: var(--kant); }

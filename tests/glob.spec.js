@@ -333,4 +333,26 @@ test.describe('Väderfilen', () => {
     } })).rejects.toThrow('dygnsgräns');
     expect(dygnAnrop).toBe(1);
   });
+
+  test('hämtskriptet hämtar två dygn framåt och bara när filen har blivit gammal', {
+    annotation: { type: 'testfall', description: 'TC-DAT-08' }
+  }, async () => {
+    const { behovs, publiceradSkapad, TIMMAR_FRAMAT } = require('../scripts/hamta-vader.js');
+    const nu = Date.now();
+    const MIN = 60000;
+    expect(TIMMAR_FRAMAT).toBeGreaterThanOrEqual(48);
+    expect(behovs(null, nu)).toBe(true);
+    expect(behovs(nu - 60 * MIN, nu)).toBe(false);
+    expect(behovs(nu - 180 * MIN, nu)).toBe(true);
+
+    // Schemat går varje timme: räkna att dygnet ändå håller sig under 10 000 platser
+    let senast = null, hamtningar = 0;
+    for (let t = 0; t < 24 * 60; t += 60) if (behovs(senast && senast * MIN, t * MIN + 1)) { senast = t + 1; hamtningar++; }
+    expect(hamtningar * 790).toBeLessThan(10000);
+
+    const svar = (timmar) => async () => ({ ok: true, json: async () => ({ skapad: nu, timmar: Array(timmar).fill(0) }) });
+    expect(await publiceradSkapad(svar(49))).toBe(nu);
+    expect(await publiceradSkapad(svar(9))).toBe(null); // gammalt format med kort prognos byts ut
+    expect(await publiceradSkapad(async () => { throw new Error('nere'); })).toBe(null);
+  });
 });

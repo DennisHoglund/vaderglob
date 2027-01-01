@@ -57,6 +57,19 @@ test.describe('Lager', () => {
     await expect(page.getByRole('tab', { name: 'Vind' })).toBeDisabled();
     await expect(page.getByRole('tab', { name: 'Nederbörd' })).toBeDisabled();
     await expect(page.getByRole('tab', { name: 'Temperatur' })).toHaveAttribute('aria-selected', 'true');
+
+    // Ett tryck förklarar varför (force: fliken är aria-disabled)
+    await page.getByRole('tab', { name: 'Vind' }).click({ force: true });
+    await expect(page.locator('#status')).toContainText('Vind saknas just nu');
+    await expect(page.getByRole('tab', { name: 'Temperatur' })).toHaveAttribute('aria-selected', 'true');
+
+    // Så fort filen finns igen går flikarna att använda, utan nya frågor till Open-Meteo
+    const anrop = api.anrop;
+    api.filNere = false;
+    await page.reload();
+    await page.getByRole('tab', { name: 'Vind' }).click();
+    await expect(page.locator('#kallast-rubrik')).toHaveText('Lugnast just nu');
+    expect(api.anrop).toBe(anrop);
   });
 
   test('färgskalorna skiljer lugnt från storm och uppehåll från skyfall', {

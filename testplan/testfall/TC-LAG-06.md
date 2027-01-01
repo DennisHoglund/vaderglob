@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L80) – *orter med samma värde går att bläddra mellan* |
+| **Playwright** | [`tests/lager.spec.js`](../../tests/lager.spec.js#L93) – *orter med samma värde går att bläddra mellan* |
 
 ## Steg
 

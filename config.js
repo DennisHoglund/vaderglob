@@ -1,6 +1,6 @@
 // Inställningar för Väderglob
 window.GlobConfig = {
-  // Väderfil som GitHub Actions uppdaterar var tredje timme (grenen data). Används i första hand.
+  // Väderfil som GitHub Actions uppdaterar ungefär var tredje timme (grenen data). Används i första hand.
   DATA_URL: 'https://raw.githubusercontent.com/DennisHoglund/vaderglob/data/vader.json',
   FIL_MIN: 15,            // hämta filen igen om den hämtades för mer än så här många minuter sedan
   // Reserv: fråga Open-Meteo direkt om filen saknas eller är för gammal

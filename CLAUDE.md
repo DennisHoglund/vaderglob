@@ -14,7 +14,7 @@ Läs `SPEC.md` för hela specifikationen. Det här är reglerna som gäller vid 
 ## Får aldrig brytas
 - Inga hemligheter i koden. Open-Meteo kräver ingen nyckel.
 - Håll nere antalet anrop till Open-Meteo. Varje plats räknas som ett anrop: högst **600 per minut**, 5 000 per timme, 10 000 per dag.
-  - Väderfilen (`scripts/hamta-vader.js`, var tredje timme): 790 platser per körning ≈ 6 300 per dygn, högst 500 per minut.
+  - Väderfilen (`scripts/hamta-vader.js`, schema varje timme men hämtar bara om filen är äldre än 170 minuter): 790 platser per hämtning, högst 6 700 per dygn, högst 500 per minut.
   - Tryck på plats: en plats per tryck (detaljer). Respektera spärren.
   - Appens reserv (direkt): 304 platser (162 rutnät + 142 städer). Vid 429 sparas en spärr – appen får inte fråga servern igen under spärren.
   - Ändra inte schemat, `STEG`, `GRID_STEG`, `CACHE_MIN` eller antalet städer utan att räkna på det. Fler än ~280 städer gör reserven för stor för minutgränsen.

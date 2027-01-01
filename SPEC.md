@@ -37,9 +37,9 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Saknas WebGL visas ett meddelande och siffrorna fungerar ändå.
 
 ### 4.2 Väderfilen från GitHub (steg 2 – klar)
-- `.github/workflows/vader.yml` kör `scripts/hamta-vader.js` var tredje timme (`7 */3 * * *`), manuellt och vid ändring av skriptet eller `config.js`.
-- Skriptet hämtar 648 rutnätspunkter + 142 städer = 790 platser, **timvis från förra timmen och 8 timmar framåt**: temperatur, vind (m/s), vindriktning och nederbörd.
-  Det pausar så att högst 500 platser frågas per minut (även vid omförsök). Vid nätverksfel och 5xx försöker det upp till 3 gånger (15 s, 30 s), vid 429 för minut/timme väntar det en minut och försöker igen. Vid 429 för dygnsgränsen ger det upp direkt – GitHubs runners delar IP-adresser, så kvoten kan vara förbrukad av andra. 8 körningar × 790 ≈ 6 300 anrop per dygn (gräns 10 000).
+- `.github/workflows/vader.yml` kör `scripts/hamta-vader.js` varje timme (`17 * * * *`, eftersom GitHub hoppar över många körningar) men hämtar bara om filen är äldre än 170 minuter (`--vid-behov`). Det kör också manuellt och vid ändring av skriptet eller `config.js`.
+- Skriptet hämtar 648 rutnätspunkter + 142 städer = 790 platser, **timvis från förra timmen och 48 timmar framåt**, så att flikarna fungerar även om hämtningen krånglar ett helt dygn: temperatur, vind (m/s), vindriktning och nederbörd.
+  Det pausar så att högst 500 platser frågas per minut (även vid omförsök). Vid nätverksfel och 5xx försöker det upp till 3 gånger (15 s, 30 s), vid 429 för minut/timme väntar det en minut och försöker igen. Vid 429 för dygnsgränsen ger det upp direkt – GitHubs runners delar IP-adresser, så kvoten kan vara förbrukad av andra. Körningen blir röd först när filen är äldre än 24 timmar. Högst 8,5 hämtningar × 790 ≈ 6 700 anrop per dygn (gräns 10 000).
 - Filen pushas med `--force` till grenen `data` (bara senaste filen, ingen historik) och läses från `https://raw.githubusercontent.com/DennisHoglund/vaderglob/data/vader.json`.
 - Appen väljer själv timmen som gäller nu, så globen byter timme utan nya hämtningar. Filen hämtas igen om den är äldre än 15 minuter (gratis, ingen gräns).
 - Filen räknas som för gammal om den inte har någon timme inom den senaste timmen. Då används reserven.
@@ -56,7 +56,7 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 
 ### 4.4 Vind och nederbörd (steg 4 – klar)
 - Flikarna Temperatur / Vind / Nederbörd byter vad globen färgas efter. Valt lager sparas (`vaderglob-lager`).
-- Datan kommer ur väderfilen (`grid.vind`, `grid.regn`) – inga extra anrop. Direkthämtad reserv har bara temperatur: då är Vind och Nederbörd inaktiva.
+- Datan kommer ur väderfilen (`grid.vind`, `grid.regn`) – inga extra anrop. Direkthämtad reserv har bara temperatur: då är Vind och Nederbörd grå, och ett tryck förklarar varför. Appen provar filen igen var 5:e minut, före sparad reservdata.
 - Färgskalor i `farg.js` (`SKALOR`):
   - Vind (m/s): 0 mörkt blågrått, 3 blått, 6 turkos, 10 gult, 15 orange, 20 rött, 28 lila.
   - Nederbörd (mm senaste timmen): 0 neutralt grått, 0,1 ljusblått, 0,5 blått, 2 mörkblått, 5 lila, 10 rosa. Skalan under globen visas med jämnt fördelade stopp.

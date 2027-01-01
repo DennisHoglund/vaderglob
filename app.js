@@ -78,8 +78,8 @@
   function ritaFlikar(data) {
     for (const b of document.querySelectorAll('.lager button')) {
       const finns = !!(data.lager && data.lager[b.dataset.lager]);
-      b.disabled = !finns;
-      b.title = finns ? '' : 'Kräver väderfilen – försök igen om en stund';
+      // Inte disabled: ett tryck ska förklara varför lagret saknas
+      b.setAttribute('aria-disabled', String(!finns));
       const vald = b.dataset.lager === lager;
       b.classList.toggle('vald', vald);
       b.setAttribute('aria-selected', String(vald));
@@ -178,7 +178,12 @@
   });
   for (const b of document.querySelectorAll('.lager button')) {
     b.addEventListener('click', () => {
-      if (b.disabled || b.dataset.lager === lager) return;
+      if (senasteData && !(senasteData.lager && senasteData.lager[b.dataset.lager])) {
+        $('#status').textContent = b.textContent + ' saknas just nu, väderfilen är för gammal. Kommer tillbaka av sig själv.';
+        $('#status').classList.add('varning');
+        return;
+      }
+      if (b.dataset.lager === lager) return;
       lager = b.dataset.lager;
       try { localStorage.setItem('vaderglob-lager', lager); } catch (e) { /* ignorera */ }
       if (senasteData) visa(senasteData);

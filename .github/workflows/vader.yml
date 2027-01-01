@@ -1,11 +1,13 @@
 name: Väderdata
 
-# Hämtar världens väder från Open-Meteo var tredje timme och lägger vader.json på grenen "data".
+# Hämtar världens väder från Open-Meteo ungefär var tredje timme och lägger vader.json på grenen "data".
+# Schemat går varje timme eftersom GitHub hoppar över många körningar. Skriptet hämtar bara om filen
+# är äldre än 170 minuter, så det blir högst 6 700 platser per dygn (gränsen är 10 000).
 # Appen läser filen från raw.githubusercontent.com i stället för att fråga Open-Meteo själv.
-# Filen innehåller några timmar framåt, så appen väljer själv timmen som gäller just nu.
+# Filen innehåller två dygn framåt, så appen väljer själv timmen som gäller just nu.
 on:
   schedule:
-    - cron: '7 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -34,9 +36,10 @@ jobs:
           node-version: 22
 
       - name: Hämta från Open-Meteo
-        run: node scripts/hamta-vader.js ut/vader.json
+        run: node scripts/hamta-vader.js ut/vader.json ${{ github.event_name == 'schedule' && '--vid-behov' || '' }}
 
       - name: Lägg filen på grenen data
+        if: hashFiles('ut/vader.json') != ''
         run: |
           cd ut
           git init -q -b data

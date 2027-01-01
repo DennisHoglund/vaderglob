@@ -14,7 +14,7 @@
 
 | # | Gör så här | Förväntat resultat |
 |---|---|---|
-| 1 | (Testas automatiskt – väderfilen saknas i mocken) | Vind och Nederbörd är grå och går inte att trycka på |
+| 1 | (Testas automatiskt – väderfilen saknas i mocken) | Vind och Nederbörd är grå, och ett tryck förklarar varför |
 
 ## Resultat
 
