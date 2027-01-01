@@ -75,11 +75,28 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
+          # Eget namn per försök, annars krockar paketen när jobbet körs om
+          name: github-pages-${{ github.run_attempt }}
           path: _site
 
       - name: Publicera på GitHub Pages
         id: deploy
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      # Ibland hittar GitHub inte paketet direkt efter uppladdningen
+      - name: Vänta före nytt försök
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+
+      - name: Publicera på GitHub Pages (andra försöket)
+        id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Markera commit som röd om tester misslyckades
         if: steps.tester.outcome == 'failure'
