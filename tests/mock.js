@@ -125,7 +125,10 @@ async function mocka(page) {
       if (hourly) {
         const start = Math.floor(Date.now() / 3600000) * 3600;
         const tid = Array.from({ length: timmar || 24 }, (_, k) => start + k * 3600);
-        r.hourly = { time: tid, temperature_2m: tid.map((_, k) => Math.round((t + k) * 10) / 10) };
+        r.hourly = { time: tid };
+        for (const v of hourly.split(',')) {
+          r.hourly[v] = tid.map((_, k) => (v === 'temperature_2m' ? Math.round((t + k) * 10) / 10 : fejk[v]));
+        }
       }
       return r;
     });

@@ -90,8 +90,84 @@
     }
   }
 
-  function visa(data) {
-    senasteData = data;
+  // ---------- Tidsreglaget ----------
+  const TIMME = 3600000;
+  const DAGAR = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'];
+  let valdTid = null;      // hel timme framåt (ms), eller null = nu
+  let spelar = null;       // timer när prognosen spelas upp
+  let skarpTimer = null;
+
+  // "kl 23:00" i dag, annars "lör 14:00"
+  function tidtext(ms) {
+    const d = new Date(ms);
+    return (d.toDateString() === new Date().toDateString() ? 'kl' : DAGAR[d.getDay()]) + ' ' + klocka(ms);
+  }
+
+  // Timmar som väderfilen räcker framåt från timmen som visas som nu. 0 = reglaget göms.
+  function timmarFramat(data) {
+    const fil = data.kalla === 'fil' ? window.GlobData.sparadFil() : null;
+    return fil ? Math.max(0, Math.round((fil.timmar[fil.timmar.length - 1] - data.tid) / TIMME)) : 0;
+  }
+
+  // Vädret vid vald tid, eller data oförändrad om det är nu (eller om tiden har hunnit passera)
+  function vidValdTid(data) {
+    if (valdTid && valdTid > data.tid && valdTid <= data.tid + timmarFramat(data) * TIMME) {
+      const v = window.GlobData.franFil(window.GlobData.sparadFil(), valdTid);
+      if (v) return v;
+    }
+    valdTid = null;
+    return data;
+  }
+
+  function ritaTid(data) {
+    const max = timmarFramat(data);
+    const r = $('#tidreglage');
+    $('#tid').hidden = !max;
+    r.max = max;
+    r.value = valdTid ? Math.round((valdTid - data.tid) / TIMME) : 0;
+    const text = valdTid ? tidtext(valdTid) : 'Nu';
+    r.setAttribute('aria-valuetext', text);
+    $('#tidnu').textContent = text;
+    $('#tidnu').classList.toggle('framat', !!valdTid);
+    $('h1').textContent = valdTid ? 'Prognos' : 'Världen just nu';
+    window.GlobPlats.sattTid(valdTid, valdTid ? text : '');
+  }
+
+  // Globen ritas grovt medan man drar eller spelar upp, och skarpt strax efter
+  function valjTid(timmar) {
+    if (!senasteData) return;
+    valdTid = timmar > 0 ? senasteData.tid + timmar * TIMME : null;
+    visa(senasteData, true);
+    clearTimeout(skarpTimer);
+    skarpTimer = setTimeout(() => visa(senasteData), 500);
+  }
+
+  function stoppa() {
+    clearTimeout(spelar);
+    spelar = null;
+    $('#tid').classList.remove('spelar');
+    $('#spela').setAttribute('aria-label', 'Spela upp prognosen');
+  }
+
+  function spela() {
+    const r = $('#tidreglage');
+    if (+r.value >= +r.max) valjTid(0);
+    $('#tid').classList.add('spelar');
+    $('#spela').setAttribute('aria-label', 'Pausa');
+    const steg = () => {
+      if (+r.value >= +r.max) { stoppa(); return; }
+      valjTid(+r.value + 1);
+      spelar = setTimeout(steg, 350);
+    };
+    spelar = setTimeout(steg, 350);
+  }
+
+  // nuData = vädret just nu. snabb = grov glob medan tiden ändras.
+  function visa(nuData, snabb) {
+    senasteData = nuData;
+    const data = vidValdTid(nuData);
+    ritaTid(nuData);
+    const nar = valdTid ? tidtext(valdTid) : 'just nu';
     // Saknas lagret (direkthämtning har bara temperatur) visas temperatur
     const l = data.lager && data.lager[lager] ? lager : 'temp';
     const falt = FALT[l];
@@ -103,17 +179,17 @@
 
     if (min && max) {
       if (l === 'temp') {
-        sattKort('kallast', 'Kallast just nu', F.format(min.t, l), min.namn, 'kall', delar(med, min, falt, l));
-        sattKort('varmast', 'Varmast just nu', F.format(max.t, l), max.namn, 'varm', delar(med, max, falt, l));
+        sattKort('kallast', 'Kallast ' + nar, F.format(min.t, l), min.namn, 'kall', delar(med, min, falt, l));
+        sattKort('varmast', 'Varmast ' + nar, F.format(max.t, l), max.namn, 'varm', delar(med, max, falt, l));
       } else if (l === 'vind') {
-        sattKort('kallast', 'Lugnast just nu', F.format(min.vind, l), min.namn, 'neutral', delar(med, min, minFalt, l),
+        sattKort('kallast', 'Lugnast ' + nar, F.format(min.vind, l), min.namn, 'neutral', delar(med, min, minFalt, l),
           data.byar ? 'byar ' + F.format(min.by, l) : '');
-        sattKort('varmast', 'Blåsigast just nu', F.format(max.by, l), max.namn, 'neutral', delar(med, max, falt, l),
+        sattKort('varmast', 'Blåsigast ' + nar, F.format(max.by, l), max.namn, 'neutral', delar(med, max, falt, l),
           data.byar ? 'i byarna · medel ' + F.format(max.vind, l) : '');
       } else {
         const regnar = med.filter((s) => s.regn >= 0.1).length;
-        sattKort('kallast', 'Nederbörd just nu', regnar + ' av ' + med.length, 'städer', 'neutral', []);
-        sattKort('varmast', 'Mest nederbörd', F.format(max.regn, l), max.regn >= 0.1 ? max.namn : 'Uppehåll överallt', 'neutral', max.regn >= 0.1 ? delar(med, max, falt, l) : []);
+        sattKort('kallast', 'Nederbörd ' + nar, regnar + ' av ' + med.length, 'städer', 'neutral', []);
+        sattKort('varmast', valdTid ? 'Mest ' + nar : 'Mest nederbörd', F.format(max.regn, l), max.regn >= 0.1 ? max.namn : 'Uppehåll överallt', 'neutral', max.regn >= 0.1 ? delar(med, max, falt, l) : []);
       }
     }
 
@@ -127,12 +203,15 @@
         text: F.format(s[falt], l), farg: l === 'temp' ? F.css(s[falt], l) : null
       };
     });
-    window.GlobVy.visa(data, etiketter, l, dagNatt ? window.GlobSol.subsolar(Date.now()) : null);
+    window.GlobVy.visa(data, etiketter, l, dagNatt ? window.GlobSol.subsolar(valdTid || Date.now()) : null, snabb);
     ritaLegend(l);
     ritaFlikar(data);
 
     const st = $('#status');
-    if (data.gammal && data.sparr) {
+    if (valdTid) {
+      st.textContent = 'Prognos för ' + tidtext(valdTid) + ' · data: Open-Meteo';
+      st.classList.remove('varning');
+    } else if (data.gammal && data.sparr) {
       st.textContent = 'Väderservern är upptagen – visar väder från ' + klocka(data.tid) + '. Nytt försök kl ' + klocka(data.sparr) + '.';
       st.classList.add('varning');
     } else if (data.gammal) {
@@ -197,6 +276,10 @@
     });
   }
 
+  $('#tidreglage').addEventListener('input', (e) => { stoppa(); valjTid(+e.target.value); });
+  $('#tidnu').addEventListener('click', () => { stoppa(); valjTid(0); });
+  $('#spela').addEventListener('click', () => { if (spelar) stoppa(); else spela(); });
+
   window.GlobVy.init($('#glob'));
   window.GlobPlats.init();
   window.GlobSok.init();
@@ -204,7 +287,7 @@
   setInterval(() => { if (document.visibilityState === 'visible') uppdatera(false); }, C.UPPDATERA_MIN * 60000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { window.GlobVy.fortsatt(); uppdatera(false); }
-    else window.GlobVy.pausa();
+    else { stoppa(); window.GlobVy.pausa(); }
   });
 
   // ---------- Service worker ----------

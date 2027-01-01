@@ -54,10 +54,14 @@ window.GlobPlats = (function () {
   }
 
   // Värden ur väderfilen för en punkt: temperatur interpolerad, vind/regn interpolerat, riktning närmaste punkt
+  // Tiden från tidsreglaget: { ms, text }, eller null = nu
+  let tid = null;
+  function sattTid(ms, text) { tid = ms ? { ms, text } : null; }
+
   function franFil(lat, lon) {
     const fil = window.GlobData.sparadFil();
     if (!fil) return null;
-    const nu = Date.now();
+    const nu = tid ? tid.ms : Date.now();
     let h = -1;
     for (let k = 0; k < fil.timmar.length; k++) if (fil.timmar[k] <= nu) h = k;
     if (h < 0 || nu - fil.timmar[h] > TIMME) return null;
@@ -78,15 +82,25 @@ window.GlobPlats = (function () {
 
   async function hamtaDetalj(lat, lon) {
     if (window.GlobData.sparrTill()) return null;
+    const vid = tid && tid.ms;
+    const falt = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
+    // Framåt i tiden: samma uppgifter timvis, fram till vald timme och sex timmar till
     const url = C.API + '?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
-      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
-      '&hourly=temperature_2m&forecast_hours=7&wind_speed_unit=ms&timezone=auto&timeformat=unixtime';
+      (vid ? '&hourly=' + falt + '&forecast_hours=' + (Math.ceil((vid - Date.now()) / TIMME) + 8)
+        : '&current=' + falt + '&hourly=temperature_2m&forecast_hours=7') +
+      '&wind_speed_unit=ms&timezone=auto&timeformat=unixtime';
     const res = await fetch(url);
     if (res.status === 429) { await window.GlobData.lasSparr(res); return null; }
     if (!res.ok) throw new Error('Open-Meteo svarade ' + res.status);
     const d = await res.json();
-    const c = d.current || {};
-    const nu = Date.now();
+    let c = d.current || {};
+    if (vid) {
+      const k = d.hourly.time.indexOf(vid / 1000);
+      if (k < 0) throw new Error('Timmen saknas i svaret');
+      c = {};
+      for (const f of falt.split(',')) c[f] = d.hourly[f][k];
+    }
+    const nu = vid || Date.now();
     const timmar = (d.hourly && d.hourly.time ? d.hourly.time : [])
       .map((t, k) => ({ tid: t * 1000, t: d.hourly.temperature_2m[k] }))
       .filter((x) => x.tid > nu).slice(0, 6);
@@ -106,6 +120,7 @@ window.GlobPlats = (function () {
   }
 
   function rita(v) {
+    const nu = tid ? tid.ms : Date.now();
     $('#plats-temp').textContent = grader(v.t);
     $('#plats-beskr').textContent = v.kod != null && VADER[v.kod] ? VADER[v.kod] : (v.kalla === 'fil' ? 'Hämtar detaljer…' : '');
     $('#plats-kanns').textContent = v.kanns != null ? 'Känns som ' + grader(v.kanns) : '';
@@ -114,8 +129,8 @@ window.GlobPlats = (function () {
     $('#plats-vindr').textContent = riktning(v.vindr);
     $('#plats-regn').textContent = v.regn == null ? '–' : tal(v.regn, 1) + ' mm';
     $('#plats-fukt').textContent = v.fukt == null ? '–' : Math.round(v.fukt) + ' %';
-    $('#plats-lokal').textContent = v.offset != null ? 'Lokal tid ' + klocka(Date.now(), v.offset) + ':' +
-      String(new Date(Date.now() + v.offset * 1000).getUTCMinutes()).padStart(2, '0') : '';
+    $('#plats-lokal').textContent = v.offset != null ? 'Lokal tid ' + klocka(nu, v.offset) + ':' +
+      String(new Date(nu + v.offset * 1000).getUTCMinutes()).padStart(2, '0') : '';
 
     const rad = $('#plats-timmar');
     rad.innerHTML = '';
@@ -179,7 +194,7 @@ window.GlobPlats = (function () {
     const nr = ++senaste;
     const n = rubrik || namnge(lat, lon);
     $('#plats-namn').textContent = n.namn;
-    $('#plats-under').textContent = n.under;
+    $('#plats-under').textContent = (tid ? 'Prognos ' + tid.text + ' · ' : '') + n.under;
     $('#plats-kalla').textContent = '';
     window.GlobVy.markera(lat, lon);
 
@@ -226,5 +241,5 @@ window.GlobPlats = (function () {
     window.GlobVy.vidKlick((lat, lon) => oppna(lat, lon));
   }
 
-  return { init, oppna, oppnaLista, oppnaOrt, stang, namnge };
+  return { init, sattTid, oppna, oppnaLista, oppnaOrt, stang, namnge };
 })();

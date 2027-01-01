@@ -5,8 +5,8 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 
 | | |
 |---|---|
-| **Testfall** | 52 |
-| **Automatiserade** | 46 (körs på iPhone/WebKit och Android/Chromium) |
+| **Testfall** | 56 |
+| **Automatiserade** | 50 (körs på iPhone/WebKit och Android/Chromium) |
 | **Manuella** | 6 (kräver riktig iPhone) |
 | **Senaste testrapport** | [dennishoglund.github.io/vaderglob/rapport/](https://dennishoglund.github.io/vaderglob/rapport/) |
 | **Krav** | [SPEC.md](../SPEC.md) |
@@ -82,6 +82,15 @@ Automatiserade testfall körs dessutom av Playwright vid varje commit och är ko
 | [TC-SOK-05](testfall/TC-SOK-05.md) | [Sökningen frågar servern sparsamt](testfall/TC-SOK-05.md) | Medel | 🤖 |
 | [TC-SOK-06](testfall/TC-SOK-06.md) | [Okänd ort och stäng](testfall/TC-SOK-06.md) | Låg | 🤖 |
 | [TC-SOK-07](testfall/TC-SOK-07.md) | [Toppen får plats på små telefoner](testfall/TC-SOK-07.md) | Medel | 🤖 |
+
+## Tidsreglage
+
+| ID | Testfall | Prio | Typ |
+|---|---|---|---|
+| [TC-TID-01](testfall/TC-TID-01.md) | [Dra i tidsreglaget för att se prognosen](testfall/TC-TID-01.md) | Hög | 🤖 |
+| [TC-TID-02](testfall/TC-TID-02.md) | [Väderrutan följer vald tid](testfall/TC-TID-02.md) | Hög | 🤖 |
+| [TC-TID-03](testfall/TC-TID-03.md) | [Spela upp prognosen](testfall/TC-TID-03.md) | Medel | 🤖 |
+| [TC-TID-04](testfall/TC-TID-04.md) | [Utan väderfil göms reglaget](testfall/TC-TID-04.md) | Medel | 🤖 |
 
 ## Lager
 

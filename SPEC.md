@@ -78,6 +78,14 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Sök-knappen på tangentbordet väljer första träffen. De 5 senaste valda orterna sparas (`vaderglob-sok`) och visas när fältet är tomt.
 - Rubriken krymper på smala telefoner så att de fyra knapparna får plats.
 
+### 4.7 Tidsreglage (klar)
+- Reglaget mellan globen och flikarna visar vädret timme för timme så långt väderfilen räcker (upp till 48 timmar). Inga extra anrop, och det fungerar utan nät.
+- Glob, kort, etiketter, dag/natt och färger följer vald tid. Rubriken blir ”Prognos” och korten visar tiden (”Varmast lör 14:00”), i telefonens tidszon.
+- Spelaknappen stegar en timme i taget (350 ms) och stannar vid slutet. Tidsknappen till höger går tillbaka till nu.
+- Medan tiden ändras ritas kartbilden i 256 px, och i 1024 px en halv sekund efter sista ändringen. Etiketterna uppdateras på plats i stället för att skapas om.
+- Arket hämtar timvärden för vald timme: fortfarande ett anrop med en plats per tryck.
+- Reglaget göms när väderfilen saknas. Har vald tid passerat hoppar appen till nu.
+
 ## 5. Lagring och offline
 - Väderfilen sparas i `localStorage` (`vaderglob-fil`), direkthämtad reservdata i `vaderglob-data` (färsk i 60 minuter).
 - Appen tittar efter ny timme/ny fil var 5:e minut och när den visas igen.
@@ -101,4 +109,4 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 - Väderfilen via GitHub Actions (steg 2): telefonen frågar aldrig Open-Meteo i normalfallet, så gränsen per IP (som delas på mobilnätet) spelar ingen roll, och rutnätet kan vara tätare.
 
 ## 8. Kvar att göra
-- Idéer: reglage för att spola fram timmarna, vindpilar, tätare rutnät när man zoomar in.
+- Idéer: vindpilar, tätare rutnät när man zoomar in.

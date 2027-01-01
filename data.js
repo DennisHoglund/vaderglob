@@ -20,6 +20,24 @@ window.GlobData = (function () {
   function las(nyckel) {
     try { return JSON.parse(localStorage.getItem(nyckel) || 'null'); } catch (e) { return null; }
   }
+  // Väderfilen är stor (ca 700 kB): tolka den bara när den har ändrats, annars hackar tidsreglaget.
+  // Går den inte att spara (fullt eller privat läge) används den som ligger i minnet.
+  let filRa = null, filMinne = null;
+  function lasFil() {
+    let ra = null;
+    try { ra = localStorage.getItem(FIL); } catch (e) { /* ignorera */ }
+    if (ra != null && ra !== filRa) { filMinne = las(FIL); filRa = ra; }
+    return filMinne;
+  }
+  function sparaFil(v) {
+    spara(FIL, v);
+    filMinne = v;
+    try { filRa = localStorage.getItem(FIL); } catch (e) { filRa = null; }
+    if (filRa && !filRa.startsWith('{"hamtad":' + v.hamtad)) { // gammal version ligger kvar: lagringen är full
+      try { localStorage.removeItem(FIL); } catch (e) { /* ignorera */ }
+      filRa = null;
+    }
+  }
   function spara(nyckel, v) {
     try { localStorage.setItem(nyckel, JSON.stringify(v)); } catch (e) { /* fullt eller privat läge */ }
   }
@@ -58,7 +76,7 @@ window.GlobData = (function () {
     if (!res.ok) throw new Error('Väderfilen svarade ' + res.status);
     const fil = await res.json();
     if (!fil || !FORMAT.includes(fil.v)) throw new Error('Okänt format på väderfilen');
-    spara(FIL, { hamtad: Date.now(), fil });
+    sparaFil({ hamtad: Date.now(), fil });
     return fil;
   }
 
@@ -132,7 +150,7 @@ window.GlobData = (function () {
 
   // Senaste data som finns sparad, även om den är gammal
   function sparad() {
-    const f = las(FIL);
+    const f = lasFil();
     const d = las(DIREKT);
     let basta = null;
     if (f && f.fil && f.fil.timmar) {
@@ -150,7 +168,7 @@ window.GlobData = (function () {
 
   async function hamtaNytt(tvinga) {
     const nu = Date.now();
-    const f = las(FIL);
+    const f = lasFil();
     const filAlder = f ? nu - f.hamtad : Infinity;
     const filVy = f ? franFil(f.fil, nu) : null;
 
@@ -197,7 +215,7 @@ window.GlobData = (function () {
     return s && s.till > Date.now() ? s.till : null;
   }
   function sparadFil() {
-    const f = las(FIL);
+    const f = lasFil();
     return f && f.fil ? f.fil : null;
   }
 

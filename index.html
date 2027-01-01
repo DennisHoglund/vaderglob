@@ -41,6 +41,14 @@
 
     <div id="glob" class="glob" aria-label="Jordglob färgad efter aktuell temperatur" role="img"></div>
 
+    <div id="tid" class="tid" role="group" aria-label="Tid" hidden>
+      <button id="spela" class="rund" type="button" aria-label="Spela upp prognosen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fylld spel" d="M8 5l11 7-11 7z"></path><path class="paus" d="M9 6v12M15 6v12"></path></svg>
+      </button>
+      <input id="tidreglage" type="range" min="0" max="48" step="1" value="0" aria-label="Timmar framåt">
+      <button id="tidnu" class="tidnu" type="button" aria-label="Tillbaka till nu">Nu</button>
+    </div>
+
     <div class="lager" role="tablist" aria-label="Lager">
       <button role="tab" aria-selected="true" type="button" class="vald" data-lager="temp">Temperatur</button>
       <button role="tab" aria-selected="false" type="button" data-lager="vind">Vind</button>

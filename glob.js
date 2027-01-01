@@ -213,13 +213,31 @@ window.GlobVy = (function () {
     glob.htmlElementsData(nal ? etiketter.concat([{ nal: true, lat: nal.lat, lon: nal.lon }]) : etiketter);
   }
 
-  // sol: subsolär punkt för dag/natt, eller null
-  function visa(data, nyaEtiketter, lager, sol) {
+  // Samma orter som förut: uppdatera texten i stället för att skapa om alla etiketter (annars blinkar de)
+  function uppdateraEtiketter(nya) {
+    if (nya.length !== etiketter.length || !nya.every((n, i) => n.namn === etiketter[i].namn && etiketter[i].el)) return false;
+    nya.forEach((n, i) => {
+      const d = Object.assign(etiketter[i], n);
+      d.el.classList.toggle('viktig', d.viktig);
+      const t = d.el.querySelector('.temp');
+      t.textContent = d.text;
+      t.style.color = d.farg || '';
+    });
+    return true;
+  }
+
+  // sol: subsolär punkt för dag/natt, eller null. snabb: låg upplösning medan tidsreglaget rör sig.
+  function visa(data, nyaEtiketter, lager, sol, snabb) {
     if (!glob) return;
     const grid = (data.lager && data.lager[lager]) || data.grid;
-    glob.globeImageUrl(window.GlobFarg.textur(grid, 1024, data.lager && data.lager[lager] ? lager : 'temp', sol || null));
-    etiketter = nyaEtiketter;
-    ritaElement();
+    const forra = glob.globeMaterial().map;
+    glob.globeImageUrl(window.GlobFarg.textur(grid, snabb ? 256 : 1024, data.lager && data.lager[lager] ? lager : 'temp', sol || null));
+    // Släpp den gamla kartbilden ur grafikminnet när den nya har laddats
+    if (forra) setTimeout(() => { if (glob.globeMaterial().map !== forra) forra.dispose(); }, 2000);
+    if (!uppdateraEtiketter(nyaEtiketter)) {
+      etiketter = nyaEtiketter;
+      ritaElement();
+    }
     schemalagRensa();
   }
 
