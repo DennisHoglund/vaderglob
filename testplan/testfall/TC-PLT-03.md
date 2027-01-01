@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L45) – *utan nät visas vädret ur väderfilen* |
+| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L46) – *utan nät visas vädret ur väderfilen* |
 
 ## Steg
 

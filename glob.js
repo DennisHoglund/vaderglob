@@ -80,6 +80,8 @@ window.GlobVy = (function () {
       glob.renderer().setPixelRatio(test.latt3D ? 0.25 : Math.min(window.devicePixelRatio || 1, 2));
       storlek();
       window.addEventListener('resize', storlek);
+      // Korten är en rad högre i vindlagret, så globens yta kan ändras utan att fönstret gör det
+      if (window.ResizeObserver) new ResizeObserver(storlek).observe(el);
       laddaLand();
       // I testerna ritas WebGL i mjukvara och tar hela processorn: där pausas globen
       // och ritas bara när en skärmdump tas.

@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L31) – *kommande timmar visas i platsens lokala tid* |
+| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L32) – *kommande timmar visas i platsens lokala tid* |
 
 ## Steg
 

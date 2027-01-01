@@ -18,6 +18,7 @@ test.describe('Tryck på plats', () => {
     await expect(ark.locator('#plats-beskr')).toHaveText('Mulet');
     await expect(ark.locator('#plats-kanns')).toHaveText('Känns som +33°');
     await expect(ark.locator('#plats-vind')).toHaveText('6 m/s');
+    await expect(ark.locator('#plats-byar')).toHaveText('byar 14 m/s');
     await expect(ark.locator('#plats-vindr')).toHaveText('från NV');
     await expect(ark.locator('#plats-regn')).toHaveText('0,2 mm');
     await expect(ark.locator('#plats-fukt')).toHaveText('64 %');
@@ -51,6 +52,7 @@ test.describe('Tryck på plats', () => {
     await expect(page.locator('#plats-namn')).toHaveText('Stockholm');
     await expect(page.locator('#plats-temp')).toHaveText(/^[−+]?\d+°$/);
     await expect(page.locator('#plats-vind')).toHaveText(/^\d+ m\/s$/);
+    await expect(page.locator('#plats-byar')).toHaveText(/^byar \d+ m\/s$/);
     await expect(page.locator('#plats-kalla')).toContainText('Från väderfilen');
     await expect(page.locator('#plats-timmar .timme')).toHaveCount(6);
   });

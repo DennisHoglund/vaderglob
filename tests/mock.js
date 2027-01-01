@@ -39,21 +39,24 @@ function fejkFil(forskjutning, timmarBakat) {
   // Vind ökar mot polerna (Sydpolen blåsigast, Quito lugnast).
   // Nederbörd bara mellan 0° och 40° ost, mest längst österut (Dar es-Salaam mest, 46 städer regnar).
   const vind = (p) => Math.round(Math.abs(p.lat) / 5 * 10) / 10;
+  // Byar: dubbla medelvinden, men storm i Paris trots måttlig medelvind
+  const byar = (p) => (p.namn === 'Paris' ? 40 : Math.round(vind(p) * 20) / 10);
   const regn = (p) => (p.lon > 0 && p.lon < 40 ? Math.round(p.lon / 20 * 10) / 10 : 0);
-  const grid = { temp: [], vind: [], vindr: [], regn: [] };
+  const grid = { temp: [], vind: [], vindr: [], byar: [], regn: [] };
   timmar.forEach((_, i) => {
     const k = i - 1;
     grid.temp.push(punkter.map((p) => t(p, k)));
     grid.vind.push(punkter.map(vind));
     grid.vindr.push(punkter.map(() => 270));
+    grid.byar.push(punkter.map(byar));
     grid.regn.push(punkter.map(regn));
   });
   return {
-    v: 1, skapad: Date.now(), kalla: 'Open-Meteo (CC BY 4.0)', steg, timmar, lats, lons, grid,
+    v: 2, skapad: Date.now(), kalla: 'Open-Meteo (CC BY 4.0)', steg, timmar, lats, lons, grid,
     stader: STADER.map((s) => ({
       namn: s.namn, lat: s.lat, lon: s.lon,
       temp: timmar.map((_, i) => t(s, i - 1)), vind: timmar.map(() => vind(s)),
-      vindr: timmar.map(() => 270), regn: timmar.map(() => regn(s))
+      vindr: timmar.map(() => 270), byar: timmar.map(() => byar(s)), regn: timmar.map(() => regn(s))
     }))
   };
 }
@@ -74,13 +77,16 @@ async function mocka(page) {
     sokningar: [],     // söktexter som skickats till platssökningen
     filAnrop: 0,       // antal hämtningar av vader.json
     filNere: false,    // true = väderfilen går inte att hämta
+    filUtanByar: false, // true = väderfilen har gamla formatet utan vindbyar
     filTimmarBakat: 0  // flytta filens timmar bakåt, t.ex. 12 = filen är för gammal
   };
 
   await page.route('https://raw.githubusercontent.com/**', async (route) => {
     api.filAnrop++;
     if (api.filNere || api.nere) return route.fulfill({ status: 404, body: '404: Not Found' });
-    await route.fulfill({ json: fejkFil(api.forskjutning, api.filTimmarBakat) });
+    const fil = fejkFil(api.forskjutning, api.filTimmarBakat);
+    if (api.filUtanByar) { fil.v = 1; delete fil.grid.byar; fil.stader.forEach((s) => delete s.byar); }
+    await route.fulfill({ json: fil });
   });
   // Platssökningen. Precis som riktiga tjänsten saknas "results" när inget hittas.
   await page.route('https://geocoding-api.open-meteo.com/**', async (route) => {
@@ -111,7 +117,7 @@ async function mocka(page) {
     const svar = lats.map((lat, i) => {
       const t = fejkTemp(lat, lons[i], api.forskjutning);
       const fejk = { temperature_2m: t, apparent_temperature: t - 3, relative_humidity_2m: 64, precipitation: 0.2,
-        weather_code: 3, wind_speed_10m: 5.5, wind_direction_10m: 315 };
+        weather_code: 3, wind_speed_10m: 5.5, wind_gusts_10m: 13.8, wind_direction_10m: 315 };
       const c = { time: Math.floor(Date.now() / 1000) };
       for (const v of current) if (v in fejk) c[v] = fejk[v];
       const r = { latitude: lat, longitude: lons[i], current: c,

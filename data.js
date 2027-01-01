@@ -15,6 +15,7 @@ window.GlobData = (function () {
   const SPARR = 'vaderglob-sparr';
   const VANTA = { minut: 65 * 1000, timme: 60 * 60 * 1000, dygn: 6 * 60 * 60 * 1000 };
   const TIMME = 3600000;
+  const FORMAT = [1, 2];            // väderfilens format. 1 saknar vindbyar: då används medelvinden
 
   function las(nyckel) {
     try { return JSON.parse(localStorage.getItem(nyckel) || 'null'); } catch (e) { return null; }
@@ -28,7 +29,7 @@ window.GlobData = (function () {
   // Gör om filen till det appen visar, för timmen som gäller vid tidpunkten nu.
   // Returnerar null om filen inte täcker nu (för gammal).
   function franFil(fil, nu) {
-    if (!fil || fil.v !== 1 || !fil.timmar || !fil.timmar.length) return null;
+    if (!fil || !FORMAT.includes(fil.v) || !fil.timmar || !fil.timmar.length) return null;
     let h = -1;
     for (let k = 0; k < fil.timmar.length; k++) if (fil.timmar[k] <= nu) h = k;
     if (h < 0 || nu - fil.timmar[h] > TIMME) return null;
@@ -42,10 +43,12 @@ window.GlobData = (function () {
       kalla: 'fil',
       tid: fil.timmar[h],
       grid: temp,
-      lager: { temp, vind: rutnat('vind'), regn: rutnat('regn') },
+      byar: !!fil.grid.byar,
+      // Vindlagret visar byar: det är de som avgör om det stormar
+      lager: { temp, vind: rutnat(fil.grid.byar ? 'byar' : 'vind'), regn: rutnat('regn') },
       stader: fil.stader.map((s) => ({
         namn: s.namn, lat: s.lat, lon: s.lon,
-        t: s.temp[h], vind: s.vind[h], vindr: s.vindr[h], regn: s.regn[h]
+        t: s.temp[h], vind: s.vind[h], vindr: s.vindr[h], by: s.byar ? s.byar[h] : s.vind[h], regn: s.regn[h]
       }))
     };
   }
@@ -54,7 +57,7 @@ window.GlobData = (function () {
     const res = await fetch(C.DATA_URL, { cache: 'no-cache' });
     if (!res.ok) throw new Error('Väderfilen svarade ' + res.status);
     const fil = await res.json();
-    if (!fil || fil.v !== 1) throw new Error('Okänt format på väderfilen');
+    if (!fil || !FORMAT.includes(fil.v)) throw new Error('Okänt format på väderfilen');
     spara(FIL, { hamtad: Date.now(), fil });
     return fil;
   }

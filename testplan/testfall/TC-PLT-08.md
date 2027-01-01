@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L77) – *globens etiketter syns inte igenom arket* |
+| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L79) – *globens etiketter syns inte igenom arket* |
 
 ## Steg
 

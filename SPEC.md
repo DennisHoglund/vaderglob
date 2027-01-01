@@ -38,17 +38,17 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 
 ### 4.2 Väderfilen från GitHub (steg 2 – klar)
 - `.github/workflows/vader.yml` kör `scripts/hamta-vader.js` varje timme (`17 * * * *`, eftersom GitHub hoppar över många körningar) men hämtar bara om filen är äldre än 170 minuter (`--vid-behov`). Det kör också manuellt och vid ändring av skriptet eller `config.js`.
-- Skriptet hämtar 648 rutnätspunkter + 142 städer = 790 platser, **timvis från förra timmen och 48 timmar framåt**, så att flikarna fungerar även om hämtningen krånglar ett helt dygn: temperatur, vind (m/s), vindriktning och nederbörd.
+- Skriptet hämtar 648 rutnätspunkter + 142 städer = 790 platser, **timvis från förra timmen och 48 timmar framåt**, så att flikarna fungerar även om hämtningen krånglar ett helt dygn: temperatur, vind (m/s), vindriktning, vindbyar och nederbörd.
   Det pausar så att högst 500 platser frågas per minut (även vid omförsök). Vid nätverksfel och 5xx försöker det upp till 3 gånger (15 s, 30 s), vid 429 för minut/timme väntar det en minut och försöker igen. Vid 429 för dygnsgränsen ger det upp direkt – GitHubs runners delar IP-adresser, så kvoten kan vara förbrukad av andra. Körningen blir röd först när filen är äldre än 24 timmar. Högst 8,5 hämtningar × 790 ≈ 6 700 anrop per dygn (gräns 10 000).
 - Filen pushas med `--force` till grenen `data` (bara senaste filen, ingen historik) och läses från `https://raw.githubusercontent.com/DennisHoglund/vaderglob/data/vader.json`.
 - Appen väljer själv timmen som gäller nu, så globen byter timme utan nya hämtningar. Filen hämtas igen om den är äldre än 15 minuter (gratis, ingen gräns).
 - Filen räknas som för gammal om den inte har någon timme inom den senaste timmen. Då används reserven.
-- Format (`v: 1`): `skapad`, `steg`, `timmar` (ms), `lats`, `lons`, `grid.{temp,vind,vindr,regn}[timme][lat*nLon+lon]`, `stader[{namn,lat,lon,temp[],vind[],vindr[],regn[]}]`.
+- Format (`v: 2`, appen läser även `v: 1` som saknar `byar`): `skapad`, `steg`, `timmar` (ms), `lats`, `lons`, `grid.{temp,vind,vindr,byar,regn}[timme][lat*nLon+lon]`, `stader[{namn,lat,lon,temp[],vind[],vindr[],byar[],regn[]}]`.
 
 ### 4.3 Tryck på plats (steg 3 – klar)
 - Tryck var som helst på globen (land eller hav), eller på kallast/varmast-korten → vit nål med pulserande ring på platsen och ett ark glider upp (`plats.js`, `GlobPlats`).
 - Rubrik: närmaste stad om den ligger inom 150 km, annars koordinaterna (N/S, Ö/V) och ”Närmast: stad (km)”.
-- Arket visar temperatur, väderbeskrivning (WMO-kod på svenska), känns som, lokal tid, vind (m/s + riktning), nederbörd senaste timmen, luftfuktighet och 6 kommande timmar i platsens lokala tid med färgstapel.
+- Arket visar temperatur, väderbeskrivning (WMO-kod på svenska), känns som, lokal tid, vind (medelvind, byar och riktning), nederbörd senaste timmen, luftfuktighet och 6 kommande timmar i platsens lokala tid med färgstapel.
 - Först visas värden ur väderfilen direkt (interpolerade, fungerar offline). Sedan hämtas detaljer för just platsen från Open-Meteo: **ett anrop med en plats per tryck** (`timezone=auto`).
 - Under spärr (429) frågas inte servern. Utan nät eller under spärr står det ”Från väderfilen – …”.
 - Globen har ett eget staplingslager (`z-index: 0; isolation: isolate`) så att etiketterna aldrig syns igenom arket.
@@ -56,12 +56,12 @@ Man ska snabbt se att Norden är blå samtidigt som Australien är röd, och kun
 
 ### 4.4 Vind och nederbörd (steg 4 – klar)
 - Flikarna Temperatur / Vind / Nederbörd byter vad globen färgas efter. Valt lager sparas (`vaderglob-lager`).
-- Datan kommer ur väderfilen (`grid.vind`, `grid.regn`) – inga extra anrop. Direkthämtad reserv har bara temperatur: då är Vind och Nederbörd grå, och ett tryck förklarar varför. Appen provar filen igen var 5:e minut, före sparad reservdata.
+- Datan kommer ur väderfilen (`grid.byar`, `grid.regn`) – inga extra anrop. Direkthämtad reserv har bara temperatur: då är Vind och Nederbörd grå, och ett tryck förklarar varför. Appen provar filen igen var 5:e minut, före sparad reservdata.
 - Färgskalor i `farg.js` (`SKALOR`):
-  - Vind (m/s): 0 mörkt blågrått, 3 blått, 6 turkos, 10 gult, 15 orange, 20 rött, 28 lila.
+  - Vind (byar i m/s, eftersom stormvarningar gäller byar): 0 mörkt blågrått, 4 blått, 8 turkos, 14 gult, 20 orange, 25 rött (stormbyar), 35 lila.
   - Nederbörd (mm senaste timmen): 0 neutralt grått, 0,1 ljusblått, 0,5 blått, 2 mörkblått, 5 lila, 10 rosa. Skalan under globen visas med jämnt fördelade stopp.
 - Skalan under globen byggs från färgskalan (`GlobFarg.legend`).
-- Rutorna: Vind → Lugnast/Blåsigast just nu. Nederbörd → antal städer med nederbörd (≥ 0,1 mm) och Mest nederbörd. Tryck öppnar arket för platsen. Rutan med antal städer går inte att trycka på.
+- Rutorna: Vind → Lugnast just nu (medelvind, byarna under) och Blåsigast just nu (byar, medelvinden under). Nederbörd → antal städer med nederbörd (≥ 0,1 mm) och Mest nederbörd. Tryck öppnar arket för platsen. Rutan med antal städer går inte att trycka på.
 - Etiketter på globen: Stockholm + ytterligheterna för valt lager.
 
 ### 4.5 Dag och natt (klar)

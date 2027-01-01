@@ -10,11 +10,14 @@ test.describe('Lager', () => {
     await expect(flik).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tab', { name: 'Temperatur' })).toHaveAttribute('aria-selected', 'false');
     await expect(page.locator('#varmast-rubrik')).toHaveText('Blåsigast just nu');
-    await expect(page.locator('#varmast-namn')).toHaveText('Sydpolen');
-    await expect(page.locator('#varmast-temp')).toHaveText('18 m/s');
+    await expect(page.locator('#varmast-namn')).toHaveText('Paris');
+    // Blåsigast går på byar: Sydpolen har högre medelvind (18) men Paris har stormbyar
+    await expect(page.locator('#varmast-temp')).toHaveText('40 m/s');
+    await expect(page.locator('#varmast-under')).toHaveText('i byarna · medel 10 m/s');
     await expect(page.locator('#kallast-rubrik')).toHaveText('Lugnast just nu');
     await expect(page.locator('#kallast-namn')).toHaveText('Quito');
     await expect(page.locator('#kallast-temp')).toHaveText('0 m/s');
+    await expect(page.locator('#kallast-under')).toHaveText('byar 0 m/s');
     await expect(page.locator('#skalatext span').first()).toHaveText('0');
     await expect(page.locator('.skala')).toHaveAttribute('aria-label', /m\/s/);
     await bild(page, 'Vind');
@@ -45,6 +48,7 @@ test.describe('Lager', () => {
     await expect(page.locator('#varmast-rubrik')).toHaveText('Blåsigast just nu');
     await page.getByRole('tab', { name: 'Temperatur' }).click();
     await expect(page.locator('#varmast-rubrik')).toHaveText('Varmast just nu');
+    await expect(page.locator('#varmast-under')).toBeHidden();
     await expect(page.locator('#varmast-temp')).toHaveText('+36°');
   });
 
@@ -79,7 +83,7 @@ test.describe('Lager', () => {
       const F = window.GlobFarg;
       const ljus = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       return {
-        lugnt: F.farg(0, 'vind'), storm: F.farg(22, 'vind'),
+        lugnt: F.farg(0, 'vind'), storm: F.farg(25, 'vind'),
         torrt: F.farg(0, 'regn'), skyfall: F.farg(8, 'regn'),
         ljusTorrt: ljus(F.farg(0, 'regn')), ljusDugg: ljus(F.farg(0.2, 'regn'))
       };
@@ -131,5 +135,17 @@ test.describe('Lager', () => {
     await expect(page.locator('#kallast')).toBeDisabled();
     await expect(page.locator('#kallast .pil')).toBeHidden();
     await expect(page.locator('#varmast .pil')).toBeVisible();
+  });
+
+  test('väderfil utan vindbyar visar medelvinden i stället', {
+    annotation: { type: 'testfall', description: 'TC-LAG-08' }
+  }, async ({ page, api }) => {
+    api.filUtanByar = true;
+    await page.goto('./');
+    await expect(page.locator('body')).toHaveAttribute('data-laddat', 'ja');
+    await page.getByRole('tab', { name: 'Vind' }).click();
+    await expect(page.locator('#varmast-namn')).toHaveText('Sydpolen');
+    await expect(page.locator('#varmast-temp')).toHaveText('18 m/s');
+    await expect(page.locator('#varmast-under')).toBeHidden();
   });
 });

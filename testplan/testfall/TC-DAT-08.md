@@ -8,7 +8,7 @@
 | **Prioritet** | Hög |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L337) – *hämtskriptet hämtar två dygn framåt och bara när filen har blivit gammal* |
+| **Playwright** | [`tests/glob.spec.js`](../../tests/glob.spec.js#L339) – *hämtskriptet hämtar två dygn framåt och bara när filen har blivit gammal* |
 
 ## Steg
 

@@ -14,7 +14,7 @@
 
 | # | Gör så här | Förväntat resultat |
 |---|---|---|
-| 1 | Tryck på fliken Vind | Globen färgas efter vind (mörkt lugnt, gult/rött blåsigt), skalan visar m/s, rutorna visar Lugnast och Blåsigast just nu |
+| 1 | Tryck på fliken Vind | Globen färgas efter vind (mörkt lugnt, gult/rött blåsigt), skalan visar m/s, rutorna visar Lugnast (medelvind) och Blåsigast (byar, med medelvinden under) |
 
 ## Resultat
 

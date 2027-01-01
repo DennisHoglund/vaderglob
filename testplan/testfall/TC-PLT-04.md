@@ -8,7 +8,7 @@
 | **Prioritet** | Medel |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L58) – *under spärr frågar arket inte väderservern* |
+| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L60) – *under spärr frågar arket inte väderservern* |
 
 ## Steg
 

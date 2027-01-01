@@ -8,7 +8,7 @@
 | **Prioritet** | Låg |
 | **Typ** | 🤖 Automatiserad |
 | **Krav** | [SPEC.md](../../SPEC.md) |
-| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L69) – *plats ute på havet visas med koordinater och närmaste stad* |
+| **Playwright** | [`tests/plats.spec.js`](../../tests/plats.spec.js#L71) – *plats ute på havet visas med koordinater och närmaste stad* |
 
 ## Steg
 

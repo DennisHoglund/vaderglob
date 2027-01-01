@@ -15,19 +15,19 @@ window.GlobFarg = (function () {
       ],
       etiketter: [-40, -20, 0, 20, 40]
     },
-    // m/s: lugnt mörkt blågrått → frisk vind grön/gul → storm röd/lila
+    // Vindbyar i m/s: lugnt mörkt blågrått → friska byar grön/gul → stormbyar (25) röd → orkanbyar lila
     vind: {
       enhet: ' m/s',
       steg: [
         [0, [44, 58, 92]],
-        [3, [58, 120, 170]],
-        [6, [80, 190, 170]],
-        [10, [240, 220, 90]],
-        [15, [245, 150, 50]],
-        [20, [220, 60, 50]],
-        [28, [150, 30, 120]]
+        [4, [58, 120, 170]],
+        [8, [80, 190, 170]],
+        [14, [240, 220, 90]],
+        [20, [245, 150, 50]],
+        [25, [220, 60, 50]],
+        [35, [150, 30, 120]]
       ],
-      etiketter: [0, 5, 10, 15, 20, 25]
+      etiketter: [0, 5, 10, 15, 20, 25, 30]
     },
     // mm/h: torrt neutralt grått → duggregn ljusblått → skyfall lila/rosa
     regn: {

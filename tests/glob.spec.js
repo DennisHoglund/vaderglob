@@ -269,7 +269,7 @@ test.describe('Väderfilen', () => {
       const tid = Array.from({ length: 9 }, (_, i) => t0 + i * 3600);
       const svar = lats.map(() => ({
         hourly: { time: tid, temperature_2m: tid.map(() => 1.23), wind_speed_10m: tid.map(() => 3.45),
-          wind_direction_10m: tid.map(() => 181.6), precipitation: tid.map(() => 0.04) }
+          wind_direction_10m: tid.map(() => 181.6), wind_gusts_10m: tid.map(() => 24.68), precipitation: tid.map(() => 0.04) }
       }));
       return { ok: true, status: 200, json: async () => svar, text: async () => '' };
     };
@@ -285,7 +285,9 @@ test.describe('Väderfilen', () => {
     expect(handelser.filter((h) => h.typ === 'vanta').length).toBeGreaterThan(0);
 
     // Format: 18 × 36 rutnät, 9 timmar, alla städer, avrundat
-    expect(data.v).toBe(1);
+    expect(data.v).toBe(2);
+    expect(data.grid.byar[0][0]).toBe(24.7);
+    expect(data.stader[0].byar).toHaveLength(9);
     expect(data.lats.length * data.lons.length).toBe(648);
     expect(data.timmar).toHaveLength(9);
     expect(data.timmar[0]).toBe(t0 * 1000);
@@ -306,7 +308,7 @@ test.describe('Väderfilen', () => {
       const lats = new URL(url).searchParams.get('latitude').split(',');
       const tid = Array.from({ length: 9 }, (_, i) => t0 + i * 3600);
       const svar = lats.map(() => ({ hourly: { time: tid, temperature_2m: tid.map(() => 1), wind_speed_10m: tid.map(() => 1),
-        wind_direction_10m: tid.map(() => 1), precipitation: tid.map(() => 0) } }));
+        wind_direction_10m: tid.map(() => 1), wind_gusts_10m: tid.map(() => 1), precipitation: tid.map(() => 0) } }));
       return { ok: true, status: 200, json: async () => svar, text: async () => '' };
     };
     const tyst = { vanta: async () => {}, logg: () => {} };
@@ -350,9 +352,10 @@ test.describe('Väderfilen', () => {
     for (let t = 0; t < 24 * 60; t += 60) if (behovs(senast && senast * MIN, t * MIN + 1)) { senast = t + 1; hamtningar++; }
     expect(hamtningar * 790).toBeLessThan(10000);
 
-    const svar = (timmar) => async () => ({ ok: true, json: async () => ({ skapad: nu, timmar: Array(timmar).fill(0) }) });
+    const svar = (timmar, v = 2) => async () => ({ ok: true, json: async () => ({ v, skapad: nu, timmar: Array(timmar).fill(0) }) });
     expect(await publiceradSkapad(svar(49))).toBe(nu);
-    expect(await publiceradSkapad(svar(9))).toBe(null); // gammalt format med kort prognos byts ut
+    expect(await publiceradSkapad(svar(9))).toBe(null);    // kort prognos byts ut
+    expect(await publiceradSkapad(svar(49, 1))).toBe(null); // gammalt format byts ut
     expect(await publiceradSkapad(async () => { throw new Error('nere'); })).toBe(null);
   });
 });

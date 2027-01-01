@@ -71,6 +71,7 @@ window.GlobPlats = (function () {
     return {
       kalla: 'fil',
       t: varde('temp', h), vind: varde('vind', h), vindr: fil.grid.vindr[h][i * nLon + j], regn: varde('regn', h),
+      byar: fil.grid.byar ? varde('byar', h) : null,
       timmar, offset: null
     };
   }
@@ -78,7 +79,7 @@ window.GlobPlats = (function () {
   async function hamtaDetalj(lat, lon) {
     if (window.GlobData.sparrTill()) return null;
     const url = C.API + '?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
-      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m' +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
       '&hourly=temperature_2m&forecast_hours=7&wind_speed_unit=ms&timezone=auto&timeformat=unixtime';
     const res = await fetch(url);
     if (res.status === 429) { await window.GlobData.lasSparr(res); return null; }
@@ -92,7 +93,7 @@ window.GlobPlats = (function () {
     return {
       kalla: 'direkt',
       t: c.temperature_2m, kanns: c.apparent_temperature, fukt: c.relative_humidity_2m, regn: c.precipitation,
-      kod: c.weather_code, vind: c.wind_speed_10m, vindr: c.wind_direction_10m,
+      kod: c.weather_code, vind: c.wind_speed_10m, vindr: c.wind_direction_10m, byar: c.wind_gusts_10m,
       timmar, offset: typeof d.utc_offset_seconds === 'number' ? d.utc_offset_seconds : null
     };
   }
@@ -109,6 +110,7 @@ window.GlobPlats = (function () {
     $('#plats-beskr').textContent = v.kod != null && VADER[v.kod] ? VADER[v.kod] : (v.kalla === 'fil' ? 'Hämtar detaljer…' : '');
     $('#plats-kanns').textContent = v.kanns != null ? 'Känns som ' + grader(v.kanns) : '';
     $('#plats-vind').textContent = v.vind == null ? '–' : tal(v.vind, 0) + ' m/s';
+    $('#plats-byar').textContent = v.byar == null ? '' : 'byar ' + tal(v.byar, 0) + ' m/s';
     $('#plats-vindr').textContent = riktning(v.vindr);
     $('#plats-regn').textContent = v.regn == null ? '–' : tal(v.regn, 1) + ' mm';
     $('#plats-fukt').textContent = v.fukt == null ? '–' : Math.round(v.fukt) + ' %';

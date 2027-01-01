@@ -23,8 +23,8 @@
   // ---------- Lager (Temperatur / Vind / Nederbörd) ----------
   const F = window.GlobFarg;
   const LAGER = ['temp', 'vind', 'regn'];
-  const FALT = { temp: 't', vind: 'vind', regn: 'regn' };
-  const ENHET = { temp: 'Temperatur i °C', vind: 'Vind i m/s', regn: 'Nederbörd i mm per timme' };
+  const FALT = { temp: 't', vind: 'by', regn: 'regn' }; // vindlagret visar byar
+  const ENHET = { temp: 'Temperatur i °C', vind: 'Vindbyar i m/s', regn: 'Nederbörd i mm per timme' };
   let lager = (() => { try { const l = localStorage.getItem('vaderglob-lager'); return LAGER.includes(l) ? l : 'temp'; } catch (e) { return 'temp'; } })();
   let senasteData = null;
 
@@ -46,12 +46,16 @@
   }
 
   // orter: de som delar på värdet. Tomt = kortet går inte att trycka på.
-  function sattKort(id, rubrik, varde, namn, klass, orter) {
+  // under: förklaring under värdet, t.ex. medelvinden
+  function sattKort(id, rubrik, varde, namn, klass, orter, under) {
     $('#' + id + '-rubrik').textContent = rubrik;
     const v = $('#' + id + '-temp');
     v.textContent = varde;
     v.className = 'stor ' + klass;
     $('#' + id + '-namn').textContent = namn;
+    const u = $('#' + id + '-under');
+    u.hidden = !under;
+    u.textContent = under || '';
     const fler = $('#' + id + '-fler');
     fler.hidden = orter.length < 2;
     fler.textContent = orter.length < 2 ? '' : '+' + (orter.length - 1) + ' till';
@@ -91,8 +95,9 @@
     // Saknas lagret (direkthämtning har bara temperatur) visas temperatur
     const l = data.lager && data.lager[lager] ? lager : 'temp';
     const falt = FALT[l];
-    const med = data.stader.filter((s) => s[falt] != null);
-    const min = med.reduce((a, b) => (b[falt] < a[falt] ? b : a), med[0]);
+    const minFalt = l === 'vind' ? 'vind' : falt; // lugnast går på medelvind, blåsigast på byar
+    const med = data.stader.filter((s) => s[falt] != null && s[minFalt] != null);
+    const min = med.reduce((a, b) => (b[minFalt] < a[minFalt] ? b : a), med[0]);
     const max = med.reduce((a, b) => (b[falt] > a[falt] ? b : a), med[0]);
     const sthlm = data.stader.find((s) => s.namn === 'Stockholm');
 
@@ -101,8 +106,10 @@
         sattKort('kallast', 'Kallast just nu', F.format(min.t, l), min.namn, 'kall', delar(med, min, falt, l));
         sattKort('varmast', 'Varmast just nu', F.format(max.t, l), max.namn, 'varm', delar(med, max, falt, l));
       } else if (l === 'vind') {
-        sattKort('kallast', 'Lugnast just nu', F.format(min.vind, l), min.namn, 'neutral', delar(med, min, falt, l));
-        sattKort('varmast', 'Blåsigast just nu', F.format(max.vind, l), max.namn, 'neutral', delar(med, max, falt, l));
+        sattKort('kallast', 'Lugnast just nu', F.format(min.vind, l), min.namn, 'neutral', delar(med, min, minFalt, l),
+          data.byar ? 'byar ' + F.format(min.by, l) : '');
+        sattKort('varmast', 'Blåsigast just nu', F.format(max.by, l), max.namn, 'neutral', delar(med, max, falt, l),
+          data.byar ? 'i byarna · medel ' + F.format(max.vind, l) : '');
       } else {
         const regnar = med.filter((s) => s.regn >= 0.1).length;
         sattKort('kallast', 'Nederbörd just nu', regnar + ' av ' + med.length, 'städer', 'neutral', []);

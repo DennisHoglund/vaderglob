@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const API = 'https://api.open-meteo.com/v1/forecast';
+const FORMAT = 2;             // 2 = med vindbyar. Höj när formatet ändras, tillsammans med data.js
 const STEG = 10;              // grader mellan rutnätspunkterna
 const BATCH = 100;            // platser per anrop
 const PER_MINUT = 500;        // vår egen gräns per minut (Open-Meteo tillåter 600)
@@ -19,7 +20,7 @@ const TIMMAR_BAKAT = 1;
 const TIMMAR_FRAMAT = 48;     // räcker även om GitHub eller Open-Meteo krånglar ett helt dygn
 const MIN_ALDER_MIN = 170;    // --vid-behov: hämta inte igen förrän filen är så här gammal
 const LARMA_EFTER_H = 24;     // --vid-behov: låt körningen bli röd först när filen är så här gammal
-const VARIABLER = ['temperature_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation'];
+const VARIABLER = ['temperature_2m', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'precipitation'];
 
 function stader() {
   // Samma städer som appen. config.js sätter window.GlobConfig.
@@ -116,16 +117,17 @@ async function hamta({ fetch = global.fetch, vanta = (ms) => new Promise((r) => 
   }
 
   const serie = (s, v, d) => s.hourly[v].map((x) => avrunda(x, d));
-  const grid = { temp: [], vind: [], vindr: [], regn: [] };
+  const grid = { temp: [], vind: [], vindr: [], byar: [], regn: [] };
   for (let h = 0; h < tider.length; h++) {
     grid.temp.push(punkter.map((_, k) => avrunda(svar[k].hourly.temperature_2m[h], 1)));
     grid.vind.push(punkter.map((_, k) => avrunda(svar[k].hourly.wind_speed_10m[h], 1)));
     grid.vindr.push(punkter.map((_, k) => avrunda(svar[k].hourly.wind_direction_10m[h], 0)));
+    grid.byar.push(punkter.map((_, k) => avrunda(svar[k].hourly.wind_gusts_10m[h], 1)));
     grid.regn.push(punkter.map((_, k) => avrunda(svar[k].hourly.precipitation[h], 1)));
   }
 
   return {
-    v: 1,
+    v: FORMAT,
     skapad: Date.now(),
     kalla: 'Open-Meteo (CC BY 4.0)',
     steg: STEG,
@@ -137,7 +139,7 @@ async function hamta({ fetch = global.fetch, vanta = (ms) => new Promise((r) => 
       return {
         namn: st.namn, lat: st.lat, lon: st.lon,
         temp: serie(s, 'temperature_2m', 1), vind: serie(s, 'wind_speed_10m', 1),
-        vindr: serie(s, 'wind_direction_10m', 0), regn: serie(s, 'precipitation', 1)
+        vindr: serie(s, 'wind_direction_10m', 0), byar: serie(s, 'wind_gusts_10m', 1), regn: serie(s, 'precipitation', 1)
       };
     })
   };
@@ -152,8 +154,8 @@ async function publiceradSkapad(fetch = global.fetch) {
     const res = await fetch(window.GlobConfig.DATA_URL);
     if (!res.ok) return null;
     const fil = await res.json();
-    // En äldre fil med kortare prognos byts ut direkt
-    if (!fil.timmar || fil.timmar.length < TIMMAR_FRAMAT) return null;
+    // En fil i äldre format eller med kortare prognos byts ut direkt
+    if (fil.v !== FORMAT || !fil.timmar || fil.timmar.length < TIMMAR_FRAMAT) return null;
     return fil.skapad || null;
   } catch (e) { return null; }
 }
